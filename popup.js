@@ -115,6 +115,16 @@ async function renderHealth() {
       nbCountEl.textContent = `${unmastered} câu chưa thuộc`;
     }).catch(() => {});
   }
+  const openDashBtn = document.getElementById('open-dashboard');
+  if (openDashBtn) {
+    openDashBtn.addEventListener('click', () => {
+      if (typeof chrome !== 'undefined' && chrome.tabs && chrome.tabs.create && chrome.runtime && chrome.runtime.getURL) {
+        chrome.tabs.create({ url: chrome.runtime.getURL('dashboard.html#notebook') });
+      } else {
+        window.open('dashboard.html#notebook', '_blank', 'noopener');
+      }
+    });
+  }
   const msg = document.getElementById('msg');
   document.getElementById('reset').addEventListener('click', async () => {
     await store.set({ videoSize: {}, tocWidth: {}, tocMode: {} });

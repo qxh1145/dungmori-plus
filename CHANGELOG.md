@@ -3,6 +3,11 @@
 Mọi thay đổi đáng chú ý của extension được ghi ở đây.
 Định dạng theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 
+## [0.14.0] - 2026-12-21
+### Added
+- Trang **Sổ tay** (`dashboard.html#notebook`) mở từ nút **Mở Sổ tay** trong popup: lọc Chưa thuộc/Đã thuộc/Tất cả, tìm kiếm, nhóm theo bài, đánh dấu đã thuộc, xóa kèm hoàn tác 5 giây và hiển thị `<ruby>` an toàn (không dùng `innerHTML`).
+- Xuất CSV chuẩn Anki ≥ 2.1.54 (kèm tag `dungmori` và GUID ổn định để cập nhật không trùng khi import lại).
+
 ## [0.13.0] - 2026-12-21
 ### Added
 - Tự động ghi lại câu làm sai (trắc nghiệm, điền từ, sắp xếp) vào bộ nhớ cục bộ `chrome.storage.local` (`nb:*`), giữ furigana dạng `日本[にほん]`, đếm số lần sai và giới hạn trần 2.000 mục.

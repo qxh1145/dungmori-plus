@@ -1,4 +1,4 @@
-# Dungmori Study Plus (v0.13.0)
+# Dungmori Study Plus (v0.14.0)
 
 Extension Chrome giúp học trên trang bài học của Dungmori nhanh hơn. Nó chỉ thay đổi giao diện phía trình duyệt, không đụng tới tài khoản hay dữ liệu của Dungmori.
 
@@ -22,7 +22,7 @@ Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ c�
 - **Chuyển bài nhanh (N / Shift + N):** sang bài tiếp hoặc bài trước ngay trong chương hiện tại, kể cả khi mục lục đang thu gọn hoặc ẩn.
 - **Ẩn/hiện furigana (Shift + F):** ẩn toàn bộ `<rt>` mà không làm xê dịch dòng chữ; rê chuột lên từng từ để xem cách đọc. Có công tắc đồng bộ trong popup (nhóm Học tập).
 - **Tra từ nhanh (Mazii / Jisho):** bôi đen chữ tiếng Nhật (1–30 ký tự, tự bỏ furigana `<rt>`/`<rp>`) để hiện bong bóng tra từ. Dữ liệu chỉ được mở sang Mazii/Jisho khi bạn bấm nút.
-- **Sổ câu sai tự động:** mỗi câu làm sai (trắc nghiệm, điền từ, sắp xếp) tự được ghi cục bộ kèm furigana dạng `日本[にほん]`, đếm số lần sai và hiển thị số câu chưa thuộc trong popup.
+- **Sổ câu sai tự động & trang Sổ tay:** mỗi câu làm sai (trắc nghiệm, điền từ, sắp xếp) tự được ghi cục bộ kèm furigana dạng `日本[にほん]`. Mở **Sổ tay** từ popup để lọc, tìm kiếm, đánh dấu đã thuộc/xóa (kèm hoàn tác 5 giây) và **xuất CSV cho Anki**.
 - **Dark mode (Shift + D) với 3 bộ màu (Shift + P hoặc chọn trong popup):**
     - *Rừng đêm* (mặc định): xanh rêu ngả teal, cùng họ màu với thương hiệu Dungmori.
     - *Than chì*: xám lạnh trung tính, màu nhấn xanh lá nổi bật nhất.
@@ -62,6 +62,12 @@ Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ c�
 | Esc | Đóng bảng / thoát tập trung | Mọi nơi |
 
 Phím tắt tự tắt khi bạn đang gõ trong ô nhập, và không đụng tới tổ hợp Ctrl / Cmd / Alt.
+
+## Nhập CSV vào Anki
+
+1. Mở trang **Sổ tay** từ popup → lọc danh sách cần ôn → bấm **Xuất CSV (Anki)**.
+2. Mở Anki (phiên bản ≥ 2.1.54) → **File → Import** → chọn file `dungmori-cau-sai-YYYYMMDD.csv`.
+3. Chọn **Note type: Basic** (cột 1 = Mặt trước kèm `<ruby>`, cột 2 = Mặt sau, cột 3 = Tag `dungmori`, cột 4 = GUID để cập nhật thay vì tạo trùng khi import lại).
 
 ## Dữ liệu và quyền riêng tư
 
