@@ -252,6 +252,7 @@
     const v = getVideo();
     if (!v || hookedVideos.has(v)) return;
     hookedVideos.add(v);
+    emit('video:change', { video: v });
     let ignoreUntil = 0;
     const applyRate = () => {
       if (S.rate && S.rate !== 1 && v.playbackRate !== S.rate) {
@@ -466,9 +467,112 @@
       ['Esc', 'Đóng bảng / thoát tập trung'],
     ]],
   ];
+  // ---------------------------------------------------------------------------
+  // Lõi mở rộng (sự kiện, overlay, metrics, registry feature)
+  // ---------------------------------------------------------------------------
+  const listeners = new Map();
+  const on = (ev, fn) => {
+    if (!listeners.has(ev)) listeners.set(ev, new Set());
+    listeners.get(ev).add(fn);
+  };
+  const off = (ev, fn) => {
+    const set = listeners.get(ev);
+    if (set) set.delete(fn);
+  };
+  const emit = (ev, data) => {
+    const set = listeners.get(ev);
+    if (!set) return;
+    for (const fn of set) {
+      try { fn(data); } catch (err) { console.warn('[DMX] event', ev, err); }
+    }
+  };
+
+  const metrics = { ensureCalls: 0, ensureMs: 0, perFeatureMs: {} };
+  const warnedFeatures = new Set();
+  const warnOnce = (id, err) => {
+    if (warnedFeatures.has(id)) return;
+    warnedFeatures.add(id);
+    console.warn('[DMX]', id, err);
+  };
+
+  let activeOverlay = null;
+  const overlay = {
+    open(cfg) {
+      if (activeOverlay) overlay.close();
+      activeOverlay = cfg || {};
+    },
+    close() {
+      if (!activeOverlay) return;
+      const o = activeOverlay;
+      activeOverlay = null;
+      try { if (o.close) o.close(); } catch (err) { console.warn('[DMX] overlay', err); }
+    },
+    isOpen() { return !!activeOverlay; },
+  };
+
+  const lessonKey = () => location.pathname.replace(/\/+$/, '');
+  const lessonTitle = () => {
+    const cur = $(SEL.currentLesson);
+    if (!cur) return '';
+    return norm(($(SEL.lessonName, cur) || cur).textContent || '');
+  };
+
+  let features = [];
+  let lastLessonKey = '';
+  let helpMerged = false;
+
+  const ctx = {
+    SEL,
+    get S() { return S; },
+    save,
+    $,
+    $$,
+    h,
+    clamp,
+    norm,
+    visible,
+    toast,
+    osd,
+    flash,
+    isTyping: (t) => isTyping(t),
+    isLesson,
+    isExercise,
+    getVideo,
+    currentQuestion,
+    checkBtn,
+    quizState,
+    lessonKey,
+    lessonTitle,
+    apply,
+    ICON,
+    on,
+    off,
+    emit,
+    overlay,
+    metrics,
+  };
+
+  function mergeHelp() {
+    if (helpMerged) return;
+    helpMerged = true;
+    for (const f of features) {
+      if (!Array.isArray(f.help)) continue;
+      for (const [sec, rows] of f.help) {
+        if (!Array.isArray(rows) || !rows.length) continue;
+        let group = SHORTCUTS.find((g) => g[0] === sec);
+        if (!group) {
+          group = [sec, []];
+          SHORTCUTS.push(group);
+        }
+        group[1].push(...rows);
+      }
+    }
+  }
+
   let helpEl;
   function openHelp() {
     if (!helpEl) {
+      mergeHelp();
       const card = h('div', { class: 'dmx-help-card', role: 'dialog', 'aria-label': 'Phím tắt' },
         h('div', { class: 'dmx-help-head' },
           h('div', { class: 'dmx-help-title', text: 'Phím tắt — Dungmori Study Plus' }),
@@ -564,11 +668,23 @@
     if (!hintEl) return;
     let txt = '';
     if (S.hints && !state.focus) {
+      const parts = [];
       if (isExercise()) {
         const st = quizState();
-        if (S.quizKeys && st && st.isMC) txt = st.answered ? 'Enter: làm tiếp  ·  ?: phím tắt' : `1–${clamp(st.labels.length, 1, 9)}: chọn đáp án  ·  ?: phím tắt`;
+        if (S.quizKeys && st && st.isMC) parts.push(st.answered ? 'Enter: làm tiếp' : `1–${clamp(st.labels.length, 1, 9)}: chọn đáp án`);
       } else if (isLesson() && S.videoKeys && getVideo()) {
-        txt = 'Space: phát/dừng  ·  J/L: ±10s  ·  T: theater  ·  ?: phím tắt';
+        parts.push('Space: phát/dừng', 'J/L: ±10s', 'T: theater');
+      }
+      for (const f of features) {
+        if (typeof f.hint !== 'function') continue;
+        try {
+          const extra = f.hint(ctx);
+          if (extra) parts.push(String(extra));
+        } catch (err) { warnOnce(f.id || 'feature', err); }
+      }
+      if (parts.length) {
+        parts.push('?: phím tắt');
+        txt = parts.join('  ·  ');
       }
     }
     if (hintEl.textContent === txt) return;
@@ -697,6 +813,16 @@
   }
 
   function ensureUI() {
+    const t0 = performance.now();
+    metrics.ensureCalls++;
+    const curKey = lessonKey();
+    if (lastLessonKey && curKey !== lastLessonKey) {
+      const prev = lastLessonKey;
+      lastLessonKey = curKey;
+      emit('lesson:change', { key: curKey, prev });
+    } else if (!lastLessonKey) {
+      lastLessonKey = curKey;
+    }
     buildChrome();
     markSiteHeader();
     ensureTheaterButton();
@@ -705,6 +831,18 @@
     updateRail();
     updateHint();
     ensureChapterBlock();
+    for (const f of features) {
+      if (typeof f.ensure !== 'function') continue;
+      const ft0 = performance.now();
+      try {
+        f.ensure(ctx);
+      } catch (err) {
+        warnOnce(f.id || 'feature', err);
+      }
+      const id = f.id || 'feature';
+      metrics.perFeatureMs[id] = (metrics.perFeatureMs[id] || 0) + (performance.now() - ft0);
+    }
+    metrics.ensureMs += performance.now() - t0;
   }
 
   // ---------------------------------------------------------------------------
@@ -722,42 +860,54 @@
     e.stopImmediatePropagation();
   }
   function onKey(e) {
+    if (e.isComposing || e.keyCode === 229) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (isTyping(e.target)) {
       if (e.key === 'Escape' && e.target.closest && e.target.closest(SEL.toc)) e.target.blur();
       return;
     }
-    const k = e.key;
+    const key = e.key;
     if (state.helpOpen) {
-      if (k === 'Escape' || k === '?') { closeHelp(); stop(e); }
+      if (key === 'Escape' || key === '?') { closeHelp(); stop(e); }
       return;
     }
-    const lower = k.length === 1 ? k.toLowerCase() : k;
+    const lower = key.length === 1 ? key.toLowerCase() : key;
     const exercise = isExercise();
     const lesson = !exercise && isLesson();
+    const k = { key, lower, shift: e.shiftKey, repeat: e.repeat, lesson, exercise };
+
+    if (activeOverlay) {
+      let handled = false;
+      if (typeof activeOverlay.onKey === 'function') {
+        try { handled = !!activeOverlay.onKey(e, k); } catch (err) { console.warn('[DMX] overlay.onKey', err); }
+      }
+      if (handled) { stop(e); return; }
+      if (key === 'Escape') { overlay.close(); stop(e); return; }
+    }
+
     let done = false;
 
     // Trắc nghiệm
     if (exercise && S.quizKeys) {
-      if (/^[1-9]$/.test(k)) done = pickAnswer(Number(k));
-      else if (k === 'Enter') done = pressEnter(e);
+      if (/^[1-9]$/.test(key)) done = pickAnswer(Number(key));
+      else if (key === 'Enter') done = pressEnter(e);
     }
 
     // Video
     if (!done && S.videoKeys && getVideo()) {
-      if (k === ' ' || lower === 'k') done = togglePlay();
+      if (key === ' ' || lower === 'k') done = togglePlay();
       else if (lesson) {
         if (lower === 'j') done = seek(-10);
         else if (lower === 'l') done = seek(10);
-        else if (k === 'ArrowLeft') done = seek(-5);
-        else if (k === 'ArrowRight') done = seek(5);
+        else if (key === 'ArrowLeft') done = seek(-5);
+        else if (key === 'ArrowRight') done = seek(5);
         else if (lower === 'r' && !e.shiftKey) done = seek(-5, true);
-        else if (k === '>' || (e.shiftKey && k === '.')) done = setRate(0.25);
-        else if (k === '<' || (e.shiftKey && k === ',')) done = setRate(-0.25);
+        else if (key === '>' || (e.shiftKey && key === '.')) done = setRate(0.25);
+        else if (key === '<' || (e.shiftKey && key === ',')) done = setRate(-0.25);
         else if (lower === 'm') done = toggleMute();
         else if (lower === 'f' && !e.shiftKey) done = fullscreen();
-        else if (state.hoverVideo && k === 'ArrowUp') done = setVolume(0.05);
-        else if (state.hoverVideo && k === 'ArrowDown') done = setVolume(-0.05);
+        else if (state.hoverVideo && key === 'ArrowUp') done = setVolume(0.05);
+        else if (state.hoverVideo && key === 'ArrowDown') done = setVolume(-0.05);
       }
     }
 
@@ -765,12 +915,24 @@
     if (!done) {
       if (lower === 't' && !e.shiftKey && $(SEL.videoWrapper)) { setTheater(!S.theater); done = true; }
       else if (lower === 'b' && !e.shiftKey) { cycleToc(); done = true; }
-      else if (k === '/') { focusSearch(); done = true; }
+      else if (key === '/') { focusSearch(); done = true; }
       else if (lower === 'z' && !e.shiftKey) { setFocus(!state.focus); done = true; }
-      else if (k === 'D') { cycleTheme(); done = true; }
-      else if (k === 'P') { cyclePalette(); done = true; }
-      else if (k === '?') { openHelp(); done = true; }
-      else if (k === 'Escape' && state.focus) { setFocus(false); done = true; }
+      else if (e.shiftKey && lower === 'd' && !e.repeat) { cycleTheme(); done = true; }
+      else if (e.shiftKey && lower === 'p' && !e.repeat) { cyclePalette(); done = true; }
+      else if (key === '?') { openHelp(); done = true; }
+      else if (key === 'Escape' && state.focus) { setFocus(false); done = true; }
+    }
+
+    // Feature mở rộng
+    if (!done) {
+      for (const f of features) {
+        if (typeof f.onKey !== 'function') continue;
+        try {
+          if (f.onKey(e, k)) { done = true; break; }
+        } catch (err) {
+          warnOnce(f.id || 'feature', err);
+        }
+      }
     }
     if (done) stop(e);
   }
@@ -799,6 +961,16 @@
     await store.migrate();
     const saved = await store.get(KEYS);
     S = Object.assign(structuredClone(DEFAULTS), saved);
+    features = Array.isArray(globalThis.DMX && globalThis.DMX.features) ? globalThis.DMX.features.slice() : [];
+    lastLessonKey = lessonKey();
+    for (const f of features) {
+      if (typeof f.init !== 'function') continue;
+      try {
+        f.init(ctx);
+      } catch (err) {
+        warnOnce(f.id || 'feature', err);
+      }
+    }
     apply();
     window.addEventListener('keydown', onKey, true);
     document.addEventListener('click', onClickCapture, true);
@@ -815,18 +987,22 @@
     if (hasChrome && chrome.storage.onChanged) {
       chrome.storage.onChanged.addListener((changes, area) => {
         if (area !== 'local' && area !== 'sync') return;
-        let touched = false;
+        const keys = [];
         for (const [k, { newValue }] of Object.entries(changes)) {
           if (k in DEFAULTS && (AREA[k] || 'local') === area) {
             S[k] = newValue === undefined ? structuredClone(DEFAULTS[k]) : newValue;
-            touched = true;
+            keys.push(k);
           }
         }
-        if (touched) { state.chapterSig = ''; apply(); }
+        if (keys.length) {
+          state.chapterSig = '';
+          apply();
+          emit('settings', { keys });
+        }
       });
     }
     // Cho phép kiểm tra nhanh từ DevTools
-    window.__dmx = { S, state, apply, quizState };
+    window.__dmx = { get S() { return S; }, state, apply, quizState, features, ctx, metrics };
   }
 
   if ($(SEL.lessonMain) || $(SEL.tabLesson) || $(SEL.tabExercise)) init();

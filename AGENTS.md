@@ -59,3 +59,11 @@ Câu trả lời cuối của task phải ghi rõ: phiên bản cũ → phiên b
 - Test logic thuần (không cần `npm install`, Node ≥ 20): `node --test`
 - Fixture DOM cục bộ (chỉ nghe `127.0.0.1:8765`): `node dev/serve.js` rồi mở `/dev/fixture/lesson.html` hoặc `/dev/fixture/exercise.html`.
 - Checklist smoke hồi quy: `docs/qa-checklist.md`.
+
+## Thêm tính năng mới
+
+- Mỗi tính năng mới là một file riêng trong `features/<tên>.js`, đăng ký vào `globalThis.DMX.features`:
+  `{ id, help?, init?(ctx), onKey?(e, k), ensure?(ctx), hint?(ctx) }`.
+- Thứ tự nạp trong `manifest.json` (`content_scripts[0].js`): `shared/defaults.js` → `shared/store.js` → `lib/*.js` → `features/*.js` → **`content.js` luôn cuối**.
+- Dùng `ctx.SEL`, `ctx.S` (getter, không lưu bản sao), `ctx.h`, `ctx.toast`, `ctx.osd`, `ctx.overlay`, `ctx.on`/`ctx.emit`.
+- `ensure(ctx)` phải nhẹ (trung bình ≤ 2 ms); lỗi trong feature chỉ log cảnh báo một lần (`[DMX] <id>`).

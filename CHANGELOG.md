@@ -3,6 +3,14 @@
 Mọi thay đổi đáng chú ý của extension được ghi ở đây.
 Định dạng theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 
+## [0.3.1] - 2026-12-20
+### Fixed
+- Sửa lỗi bật Caps Lock rồi gõ `d` hoặc `p` bị nhận nhầm là `Shift + D` / `Shift + P`.
+- Bỏ qua phím khi đang gõ bộ gõ (IME `isComposing` / mã 229).
+
+### Changed
+- Mở rộng lõi `content.js` với `ctx`, registry tính năng, hệ thống sự kiện, quản lý overlay và đo thời gian `ensureUI` (`window.__dmx.metrics`).
+
 ## [0.3.0] - 2026-12-20
 ### Added
 - Đồng bộ cài đặt chung (phím tắt, gợi ý, giao diện, bộ màu, tốc độ phát, bố cục chương) qua `chrome.storage.sync` kèm gom ghi (debounce 800 ms) và tự di chuyển cài đặt cũ từ `storage.local` một lần.

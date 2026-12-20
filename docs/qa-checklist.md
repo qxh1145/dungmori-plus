@@ -48,3 +48,5 @@
 | 25 | Popup cài đặt | Từng công tắc (`quizKeys`, `videoKeys`, `tocDock`, `hints`, `theater`), select `theme`, 3 radio `palette`, nút "Đặt lại" áp dụng ngay | Trang thật |
 | 26 | Đồng bộ cài đặt (`storage.sync`) | Đổi giao diện/bộ màu/tốc độ → thấy ở `chrome.storage.sync`; `theater`, `tocMode`, `tocWidth`, `videoSize` chỉ nằm ở `local`; `local.migratedSync === 1` | Trang thật (DevTools) |
 | 27 | Fallback `localStorage` ở fixture | Đổi theme/palette trên fixture, tải lại trang vẫn giữ giá trị (`dmx:*`) | Fixture lesson |
+| 28 | Lõi mở rộng (`?extra=probe`) | `Shift+Q` toast `probe`, bảng `?` có dòng probe, lỗi `ensure` chỉ cảnh báo 1 lần `[DMX] probe`, `lesson:change` phát 1 lần khi bấm bài khác | Fixture lesson (`?extra=probe`) |
+| 29 | Overlay + Esc & Caps Lock | Đang focus có overlay mở: Esc đầu đóng overlay, Esc sau thoát focus; Caps Lock + `d` không đổi theme | Fixture lesson (`?extra=probe`) |
