@@ -1,4 +1,4 @@
-# Dungmori Study Plus (v0.19.0)
+# Dungmori Study Plus (v0.20.0)
 
 Extension Chrome giúp học trên trang bài học của Dungmori nhanh hơn. Nó chỉ thay đổi giao diện phía trình duyệt, không đụng tới tài khoản hay dữ liệu của Dungmori.
 
@@ -25,6 +25,7 @@ Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ c�
 - **Sổ câu sai tự động & trang Sổ tay:** mỗi câu làm sai (trắc nghiệm, điền từ, sắp xếp) tự được ghi cục bộ kèm furigana dạng `日本[にほん]`. Mở **Sổ tay** từ popup để lọc, tìm kiếm, đánh dấu đã thuộc/xóa (kèm hoàn tác 5 giây), **xuất CSV cho Anki**, xem **Mốc video**, **Thống kê** và **Sao lưu** (xuất/nhập JSON gộp an toàn, nhập lặp không trùng).
 - **Thời gian học & chuỗi ngày:** tự ghi nhận thời gian học (khi đang tập trung hoặc nghe video) và số câu làm/sai; xem thanh tiến độ trong popup và biểu đồ 30 ngày trong tab **Thống kê** của Sổ tay. *Giới hạn:* mở 2 tab cùng phát video thì thời gian có thể bị đếm trùng.
 - **Pomodoro (Shift + Z):** đồng hồ học/nghỉ đồng bộ giữa các tab, có thể gắn với chế độ tập trung (`Z`), âm báo WebAudio khi hết phiên (chỉ báo ở 1 tab), tự dừng video khi vào giờ nghỉ và không tự phát lại sau nghỉ.
+- **Trang thi thử (`.examApp` & `/test-online`):** chỉ bật phím `1–9` chọn đáp án câu đang hiện (hoặc gần giữa màn hình nhất), dark mode, chế độ tập trung (`Z`), `?` và theo dõi thời gian học. Không can thiệp bố cục, không ghi sổ câu sai và **không bao giờ tự nộp bài** (Enter không nộp).
 - **Dark mode (Shift + D) với 3 bộ màu (Shift + P hoặc chọn trong popup):**
     - *Rừng đêm* (mặc định): xanh rêu ngả teal, cùng họ màu với thương hiệu Dungmori.
     - *Than chì*: xám lạnh trung tính, màu nhấn xanh lá nổi bật nhất.
@@ -41,6 +42,7 @@ Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ c�
 | Enter | Làm tiếp | Tab Bài tập |
 | Enter (ô điền từ) | Sang ô kế / kiểm tra / làm tiếp | Câu điền từ |
 | 1 – 9 · ⌫ (câu sắp xếp) | Chọn mảnh · bỏ mảnh vừa xếp | Câu sắp xếp |
+| 1 – 9 | Chọn đáp án (không tự nộp bài) | Trang thi thử |
 | R | Nghe lại audio câu hỏi | Tab Bài tập |
 | Space / K | Phát / dừng | Mọi nơi |
 | J / L | Lùi / tua 10 giây | Tab Bài học |
@@ -82,7 +84,7 @@ Phím tắt tự tắt khi bạn đang gõ trong ô nhập, và không đụng t
 
 ## Ghi chú kỹ thuật
 
-- Manifest V3, chỉ xin quyền `storage`, chỉ chạy trên `dungmori.com/khoa-hoc/*`.
+- Manifest V3, chỉ xin quyền `storage`, chạy trên `dungmori.com/khoa-hoc/*` và `dungmori.com/test-online*`.
 - Mọi selector của trang nằm trong object `SEL` ở đầu `content.js`. Khi Dungmori đổi giao diện thì sửa ở đó.
 - Ở cửa sổ hẹp hơn 1024 px, mục lục giữ nguyên cách hoạt động gốc của trang.
 - Khi bấm một bài trong khối "Bài trong chương", trang có thể hỏi "Bạn muốn chuyển bài?" nếu bài hiện tại chưa xong. Đó là popup của Dungmori.

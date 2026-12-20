@@ -35,6 +35,9 @@
     groupList: '.group-list',
     lessonName: '.name-lesson',
     headerInner: '.header-inner',
+    examApp: '.examApp, #test-online-home, [id*="test-online"]',
+    examQuestion: '.examApp .question-item, .examApp .wrap-question, .examApp [data-question-id], .examApp .item-question, #test-online-home .question-item, #test-online-home .wrap-question',
+    examOption: '.span-option, .answer-item, .option-item, [data-answer], label',
   };
 
   // ---------------------------------------------------------------------------
@@ -136,8 +139,9 @@
     return !!t && getComputedStyle(t).display !== 'none';
   };
   const isLesson = () => !isExercise() && visible($(SEL.tabLesson));
+  const isMockTest = () => !$(SEL.lessonMain) && (!!$(SEL.examApp) || /^\/test-online(\/|$)/.test(location.pathname));
   const getVideo = () => $(SEL.video);
-  const dockable = () => S.tocDock && innerWidth >= DOCK_MIN && !!$(SEL.toc);
+  const dockable = () => !isMockTest() && S.tocDock && innerWidth >= DOCK_MIN && !!$(SEL.toc);
 
   // ---------------------------------------------------------------------------
   // Trắc nghiệm
@@ -557,6 +561,7 @@
     isTyping: (t) => isTyping(t),
     isLesson,
     isExercise,
+    isMockTest,
     getVideo,
     currentQuestion,
     checkBtn,
@@ -620,6 +625,11 @@
   // ---------------------------------------------------------------------------
   let railEl, railPct, pullEl, tocHandle, hintEl;
   function buildChrome() {
+    if (!hintEl) {
+      hintEl = h('div', { class: 'dmx-hint' });
+      document.body.append(hintEl);
+    }
+    if (isMockTest()) return;
     if (!railEl) {
       const btn = (icon, title, fn) => h('button', { class: 'dmx-rail-btn', title, 'aria-label': title, html: ICON[icon], onclick: fn });
       railPct = h('div', { class: 'dmx-rail-pct', title: 'Tiến độ bài đang học' });
@@ -646,10 +656,6 @@
         root.style.setProperty('--dmx-toc-w', tocWidth() + 'px');
       });
       document.body.append(tocHandle);
-    }
-    if (!hintEl) {
-      hintEl = h('div', { class: 'dmx-hint' });
-      document.body.append(hintEl);
     }
   }
 
@@ -821,6 +827,18 @@
   // Áp dụng trạng thái lên trang
   // ---------------------------------------------------------------------------
   function apply() {
+    if (isMockTest()) {
+      cls('dmx-on', true);
+      cls('dmx-dock', false);
+      delete root.dataset.dmxToc;
+      cls('dmx-theater', false);
+      cls('dmx-vsize', false);
+      cls('dmx-vfree', false);
+      cls('dmx-focus', state.focus);
+      applyTheme();
+      ensureUI();
+      return;
+    }
     const dock = dockable();
     const mode = effectiveTocMode();
     cls('dmx-on', true);
@@ -847,12 +865,14 @@
     }
     buildChrome();
     markSiteHeader();
-    ensureTheaterButton();
-    ensureVideoHandle();
-    hookVideo();
-    updateRail();
+    if (!isMockTest()) {
+      ensureTheaterButton();
+      ensureVideoHandle();
+      hookVideo();
+      updateRail();
+    }
     updateHint();
-    ensureChapterBlock();
+    if (!isMockTest()) ensureChapterBlock();
     for (const f of features) {
       if (typeof f.ensure !== 'function') continue;
       const ft0 = performance.now();
@@ -907,16 +927,17 @@
       if (key === 'Escape') { overlay.close(); stop(e); return; }
     }
 
+    const mock = isMockTest();
     let done = false;
 
     // Trắc nghiệm
-    if (exercise && S.quizKeys) {
+    if (!mock && exercise && S.quizKeys) {
       if (/^[1-9]$/.test(key)) done = pickAnswer(Number(key));
       else if (key === 'Enter') done = pressEnter(e);
     }
 
     // Video
-    if (!done && S.videoKeys && getVideo()) {
+    if (!mock && !done && S.videoKeys && getVideo()) {
       if (key === ' ' || lower === 'k') done = togglePlay();
       else if (lesson) {
         if (lower === 'j') done = seek(-10);
@@ -935,9 +956,9 @@
 
     // Toàn trang
     if (!done) {
-      if (lower === 't' && !e.shiftKey && $(SEL.videoWrapper)) { setTheater(!S.theater); done = true; }
-      else if (lower === 'b' && !e.shiftKey) { cycleToc(); done = true; }
-      else if (key === '/') { focusSearch(); done = true; }
+      if (!mock && lower === 't' && !e.shiftKey && $(SEL.videoWrapper)) { setTheater(!S.theater); done = true; }
+      else if (!mock && lower === 'b' && !e.shiftKey) { cycleToc(); done = true; }
+      else if (!mock && key === '/') { focusSearch(); done = true; }
       else if (lower === 'z' && !e.shiftKey) { setFocus(!state.focus); done = true; }
       else if (e.shiftKey && lower === 'd' && !e.repeat) { cycleTheme(); done = true; }
       else if (e.shiftKey && lower === 'p' && !e.repeat) { cyclePalette(); done = true; }
@@ -1006,6 +1027,15 @@
   }
 
   function health() {
+    if (isMockTest()) {
+      return {
+        context: 'mock-test',
+        items: [
+          { name: 'Khung ứng dụng', sel: SEL.app, found: !!$(SEL.app), level: 'error' },
+          { name: 'Khu vực thi thử', sel: SEL.examApp, found: !!$(SEL.examApp), level: 'error' },
+        ],
+      };
+    }
     const context = isExercise() ? 'exercise' : isLesson() ? 'lesson' : 'other';
     const items = [
       { name: 'Khung ứng dụng', sel: SEL.app, found: !!$(SEL.app), level: 'error' },
@@ -1090,11 +1120,11 @@
     window.__dmx = { get S() { return S; }, state, apply, quizState, features, ctx, metrics, health };
   }
 
-  if ($(SEL.lessonMain) || $(SEL.tabLesson) || $(SEL.tabExercise)) init();
+  if ($(SEL.lessonMain) || $(SEL.tabLesson) || $(SEL.tabExercise) || isMockTest()) init();
   else {
-    // Trang chưa render xong: chờ phần nội dung bài học xuất hiện (tối đa 15 giây)
+    // Trang chưa render xong: chờ phần nội dung bài học hoặc thi thử xuất hiện (tối đa 15 giây)
     const mo = new MutationObserver(() => {
-      if ($(SEL.lessonMain)) { mo.disconnect(); init(); }
+      if ($(SEL.lessonMain) || isMockTest()) { mo.disconnect(); init(); }
     });
     mo.observe(document.documentElement, { childList: true, subtree: true });
     setTimeout(() => mo.disconnect(), 15000);
