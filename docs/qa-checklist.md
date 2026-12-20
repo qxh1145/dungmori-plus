@@ -1,0 +1,48 @@
+# Checklist QA hồi quy — Dungmori Study Plus
+
+## Cách chạy
+
+1. Chạy test logic thuần (không cần `npm install`):
+   ```bash
+   node --test
+   ```
+2. Chạy server fixture cục bộ (chỉ nghe trên `127.0.0.1:8765`):
+   ```bash
+   node dev/serve.js
+   ```
+3. Mở trên Chrome:
+   - Bài học: `http://127.0.0.1:8765/dev/fixture/lesson.html`
+   - Bài tập: `http://127.0.0.1:8765/dev/fixture/exercise.html`
+   - (Tùy chọn) Video thật: đặt file mp4 vào `dev/fixture/sample.mp4` (đã nằm trong `.gitignore`).
+
+---
+
+## Bảng smoke hồi quy
+
+| # | Tính năng / Thao tác | Kết quả mong đợi | Nơi kiểm |
+|---|---|---|---|
+| 1 | Rail bên phải | Hiện `.dmx-rail` ở trạng thái `rail`, hiển thị % tiến độ bài hiện tại | Fixture lesson |
+| 2 | `1`–`4` (tới `9`) chọn đáp án | Chọn đúng đáp án tương ứng, có hiệu ứng flash, trang chấm ngay | Fixture exercise |
+| 3 | Chấm sai trắc nghiệm | Đáp án đúng tô xanh (`#57D061`/`#95FF99`), đáp án chọn sai tô đỏ (`#FF7C79`/`#FDD3D0`) | Fixture exercise |
+| 4 | Khóa phím số sau khi chấm | Nhấn `1`–`4` khi nút đang là `LÀM TIẾP` không đổi đáp án, hiện toast | Fixture exercise |
+| 5 | `Enter` làm tiếp | Chuyển sang câu hỏi tiếp theo, không bấm đúp | Fixture exercise |
+| 6 | `Space` / `K` phát & dừng | Video phát / dừng, OSD hiện `▶ Phát` / `❚❚ Dừng` | Trang thật (hoặc fixture có mp4) |
+| 7 | `J` / `L` tua ±10s | Video tua đúng ±10s, OSD hiện `−10s` / `+10s` | Trang thật (hoặc fixture có mp4) |
+| 8 | `←` / `→` tua ±5s | Video tua đúng ±5s, OSD hiện `−5s` / `+5s` | Trang thật (hoặc fixture có mp4) |
+| 9 | `R` nghe lại 5s | Video lùi 5s và phát tiếp nếu đang dừng | Trang thật (hoặc fixture có mp4) |
+| 10 | `↑` / `↓` âm lượng | Chỉ chạy khi trỏ chuột trên video, OSD hiện % âm lượng | Trang thật (hoặc fixture có mp4) |
+| 11 | `Shift + <` / `Shift + >` tốc độ | Đổi tốc độ phát, nhớ cho bài sau | Trang thật |
+| 12 | `M` tắt/bật tiếng | Đổi `muted`, OSD hiện `Tắt tiếng` / `Bật tiếng` | Trang thật |
+| 13 | `F` full screen | Bấm nút `.vjs-fullscreen-control` | Trang thật |
+| 14 | `T` theater mode + nút trên thanh video | Bật/tắt `html.dmx-theater`, hiện/ẩn khối **Bài trong chương** | Fixture lesson |
+| 15 | Đổi bố cục **Bài trong chương** | Nút `⇆ Hàng ngang` / `⇅ Danh sách dọc` hoạt động và nhớ trạng thái | Fixture lesson |
+| 16 | Kéo giãn video | Tay nắm `.dmx-vhandle` kéo đổi rộng (Shift: tự do), double-click về mặc định | Fixture lesson / Trang thật |
+| 17 | `B` xoay 3 trạng thái mục lục | Xoay `expanded` → `rail` → `hidden` → `expanded` | Fixture lesson |
+| 18 | Kéo rộng mục lục | Tay nắm `.dmx-toc-handle` đổi `--dmx-toc-w`, double-click về mặc định | Fixture lesson |
+| 19 | Nút "Ẩn" trong mục lục | Thu mục lục về `rail` thay vì ẩn hẳn | Fixture lesson |
+| 20 | `/` tìm bài học | Mở rộng mục lục và focus vào ô input tìm bài | Fixture lesson |
+| 21 | `Z` chế độ tập trung & `Esc` | Ẩn header và mục lục (`html.dmx-focus`), `Esc` hoặc `Z` thoát | Fixture lesson |
+| 22 | `Shift + D` đổi giao diện | Xoay `light` → `dark` → `system` | Fixture lesson |
+| 23 | `Shift + P` đổi 3 bộ màu tối | Xoay `forest` → `graphite` → `sepia` (tự bật dark nếu đang sáng) | Fixture lesson |
+| 24 | `?` bảng phím tắt | Mở hộp `.dmx-help`, `Esc` hoặc `?` để đóng | Fixture lesson |
+| 25 | Popup cài đặt | Từng công tắc (`quizKeys`, `videoKeys`, `tocDock`, `hints`, `theater`), select `theme`, 3 radio `palette`, nút "Đặt lại" áp dụng ngay | Trang thật |

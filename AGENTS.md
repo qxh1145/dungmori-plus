@@ -53,3 +53,9 @@ Ba dòng phải cùng một số phiên bản.
 ### Báo cáo
 
 Câu trả lời cuối của task phải ghi rõ: phiên bản cũ → phiên bản mới, và mức nâng (PATCH/MINOR/MAJOR) kèm lý do một dòng.
+
+## Kiểm thử
+
+- Test logic thuần (không cần `npm install`, Node ≥ 20): `node --test`
+- Fixture DOM cục bộ (chỉ nghe `127.0.0.1:8765`): `node dev/serve.js` rồi mở `/dev/fixture/lesson.html` hoặc `/dev/fixture/exercise.html`.
+- Checklist smoke hồi quy: `docs/qa-checklist.md`.

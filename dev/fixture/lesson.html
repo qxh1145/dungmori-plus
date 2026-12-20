@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Fixture Bài học — Dungmori Study Plus</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f4f5fa; color: #1e1e1e; }
+    .fixed { position: fixed; top: 0; left: 0; right: 0; height: 76px; background: #fff; border-bottom: 1px solid #e3e5ec; z-index: 30; display: flex; align-items: center; padding: 0 20px; }
+    .header-inner { display: flex; align-items: center; gap: 16px; width: 100%; }
+    #application { padding-top: 76px; }
+    #lesson-basic-container { padding: 20px; min-height: calc(100vh - 76px); box-sizing: border-box; }
+    #video-wrapper { background: #111; border-radius: 16px; overflow: hidden; }
+    #my-video { position: relative; width: 100%; height: 413px; background: #000; color: #fff; }
+    #my-video video { width: 100%; height: 100%; display: block; object-fit: contain; }
+    .vjs-control-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: rgba(0,0,0,.65); display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+    .vjs-control-bar button { background: transparent; color: #fff; border: 0; cursor: pointer; padding: 4px 6px; }
+    .vjs-progress-control { flex: 1; height: 12px; display: flex; align-items: center; }
+    .vjs-progress-holder { position: relative; width: 100%; height: 5px; background: rgba(255,255,255,.3); border-radius: 99px; }
+    .vjs-play-progress { height: 100%; background: #57d061; border-radius: 99px; }
+    .rounded-2xl { background: #fff; border-radius: 16px; padding: 20px; margin-top: 16px; }
+    #container-list-course { position: fixed; top: 76px; right: 0; bottom: 0; width: 360px; background: #fff; overflow-y: auto; border-left: 1px solid #e3e5ec; z-index: 35; }
+    .menu-content { padding: 14px; }
+    .lesson { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; margin: 6px 0; border-radius: 10px; cursor: pointer; border: 1px solid #e3e5ec; }
+    .lesson-meta { font-size: 12px; color: #6b7280; white-space: nowrap; }
+    .server-video, .quality-video { border: 1px solid #d0d3da; background: #fff; padding: 4px 10px; border-radius: 8px; cursor: pointer; margin-right: 6px; }
+    .server-video.active, .quality-video.active { background: #c1eaca; }
+    .btn-row { margin-top: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div id="application">
+    <header class="fixed">
+      <div class="header-inner">
+        <strong>DM Fixture — Bài học</strong>
+        <button type="button" data-fixture-tab="lesson">Tab Bài học</button>
+        <button type="button" data-fixture-tab="exercise">Tab Bài tập</button>
+        <a href="/dev/fixture/exercise.html" style="margin-left:auto">Mở fixture Bài tập →</a>
+      </div>
+    </header>
+
+    <div id="lesson-basic-container">
+      <main id="lesson-main">
+        <div class="lesson-main-container">
+          <div id="tabLesson">
+            <div>
+              <div id="video-wrapper">
+                <div id="my-video" class="video-js">
+                  <video id="my-video_html5_api" src="/dev/fixture/sample.mp4" preload="metadata"></video>
+                  <div class="vjs-text-track-display"></div>
+                  <div class="vjs-control-bar" dir="ltr">
+                    <button class="vjs-play-control vjs-control vjs-button" type="button" title="Play">▶</button>
+                    <div class="vjs-progress-control vjs-control">
+                      <div tabindex="0" class="vjs-progress-holder vjs-slider vjs-slider-horizontal" role="slider" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                        <div class="vjs-load-progress" style="width: 30%;"></div>
+                        <div class="vjs-play-progress vjs-slider-bar" style="width: 0%;"></div>
+                      </div>
+                    </div>
+                    <button class="vjs-fullscreen-control vjs-control vjs-button" type="button" title="Fullscreen">⛶</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="btn-row">
+                <button type="button" class="server-video active">Máy chủ A</button>
+                <button type="button" class="server-video">Máy chủ B</button>
+                <button type="button" class="quality-video active">720p</button>
+                <button type="button" class="quality-video">1080p</button>
+              </div>
+
+              <div class="rounded-2xl bg-white border border-[#D0D3DA]">
+                <h2 class="text-[#07403F]">Nội dung mẫu (giữ chỗ)</h2>
+                <p>Ví dụ furigana: <ruby>日本語<rt>にほんご</rt></ruby> を <ruby>勉強<rt>べんきょう</rt></ruby> します。</p>
+                <p class="text-[#757575]">Trang giả lập dùng cấu trúc DOM từ <code>docs/dom-notes.md</code>, không chứa nội dung thật.</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="tabExercise" style="display:none">
+            <div class="wrap-question relative z-[1]" data-id="901">
+              <div class="content-question">
+                <p>Câu mẫu: Chọn đáp án đúng cho <ruby>例文<rt>れいぶん</rt></ruby> 1.</p>
+              </div>
+              <div id="options">
+                <label class="block">
+                  <input type="radio" class="hidden" name="answer-901" data-result="1">
+                  <span class="span-option span-option-default p-4 bg-white border-[#F4F5FA] border-[4px] rounded-full cursor-pointer">1. Phương án A</span>
+                </label>
+                <label class="block">
+                  <input type="radio" class="hidden" name="answer-901" data-result="0">
+                  <span class="span-option span-option-default p-4 bg-white border-[#F4F5FA] border-[4px] rounded-full cursor-pointer">2. Phương án B</span>
+                </label>
+              </div>
+            </div>
+            <button id="checkButton" disabled>KIỂM TRA</button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <aside id="container-list-course">
+      <div class="p-4 relative z-50 menu-content">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong>Mục lục chương mẫu</strong>
+          <button type="button" class="bg-[#F5F5F5]">Ẩn</button>
+        </div>
+        <input type="text" placeholder="Tìm bài học…" style="width:100%;padding:8px;border:1px solid #d0d3da;border-radius:8px;box-sizing:border-box">
+      </div>
+      <div class="overflow-y-auto" style="padding:0 14px 20px">
+        <div>Chương mẫu · Phần 1</div>
+        <div class="group-list">
+          <div><div>Nhóm A</div></div>
+          <div class="lesson" data-slug="bai-1-tu-vung">
+            <span class="name-lesson">Bài 1: Từ vựng mẫu</span>
+            <span class="lesson-meta">10 phút · 100% <img alt="" src="/icons/icon16.png" style="display:none" data-done-mock="done"></span>
+          </div>
+          <div id="current-lesson" class="lesson" data-slug="bai-2-ngu-phap">
+            <span class="name-lesson">Bài 2: Ngữ pháp mẫu</span>
+            <span class="lesson-meta">12 phút · 45%</span>
+          </div>
+        </div>
+        <div class="group-list">
+          <div><div>Nhóm B</div></div>
+          <div class="lesson" data-slug="bai-3-doc-hieu">
+            <span class="name-lesson">Bài 3: Đọc hiểu mẫu</span>
+            <span class="lesson-meta">15 phút · 0%</span>
+          </div>
+          <div class="lesson" data-slug="bai-4-nghe-hieu">
+            <span class="name-lesson">Bài 4: Nghe hiểu mẫu</span>
+            <span class="lesson-meta">8 phút · 0%</span>
+          </div>
+          <div class="lesson" data-slug="bai-5-on-tap">
+            <span class="name-lesson">Bài 5: Ôn tập mẫu</span>
+            <span class="lesson-meta">20 phút · 0%</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="/dev/fixture/sim.js"></script>
+  <script src="/dev/fixture/load.js"></script>
+</body>
+</html>

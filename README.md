@@ -1,4 +1,4 @@
-# Dungmori Study Plus (v0.2.3)
+# Dungmori Study Plus (v0.2.4)
 
 Extension Chrome giúp học trên trang bài học của Dungmori nhanh hơn. Nó chỉ thay đổi giao diện phía trình duyệt, không đụng tới tài khoản hay dữ liệu của Dungmori.
 
@@ -58,3 +58,4 @@ Phím tắt tự tắt khi bạn đang gõ trong ô nhập, và không đụng t
 - Mọi selector của trang nằm trong object `SEL` ở đầu `content.js`. Khi Dungmori đổi giao diện thì sửa ở đó.
 - Ở cửa sổ hẹp hơn 1024 px, mục lục giữ nguyên cách hoạt động gốc của trang.
 - Khi bấm một bài trong khối "Bài trong chương", trang có thể hỏi "Bạn muốn chuyển bài?" nếu bài hiện tại chưa xong. Đó là popup của Dungmori.
+- Khi đóng gói file zip phát hành, bỏ qua các thư mục `dev/`, `tests/`, `docs/`.

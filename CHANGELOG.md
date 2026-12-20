@@ -3,6 +3,10 @@
 Mọi thay đổi đáng chú ý của extension được ghi ở đây.
 Định dạng theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 
+## [0.2.4] - 2026-12-20
+### Added
+- Hạ tầng kiểm thử: `node --test` (`tests/`), server và fixture DOM cục bộ (`dev/`), và checklist QA hồi quy (`docs/qa-checklist.md`).
+
 ## [0.2.3] - 2026-12-20
 ### Changed
 - Gom toàn bộ giá trị cài đặt mặc định về một nguồn duy nhất (`shared/defaults.js`) dùng chung cho content script và popup.
