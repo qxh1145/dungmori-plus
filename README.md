@@ -1,4 +1,4 @@
-# Dungmori Study Plus (v0.16.0)
+# Dungmori Study Plus (v0.17.0)
 
 Extension Chrome giúp học trên trang bài học của Dungmori nhanh hơn. Nó chỉ thay đổi giao diện phía trình duyệt, không đụng tới tài khoản hay dữ liệu của Dungmori.
 
@@ -24,6 +24,7 @@ Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ c�
 - **Tra từ nhanh (Mazii / Jisho):** bôi đen chữ tiếng Nhật (1–30 ký tự, tự bỏ furigana `<rt>`/`<rp>`) để hiện bong bóng tra từ. Dữ liệu chỉ được mở sang Mazii/Jisho khi bạn bấm nút.
 - **Sổ câu sai tự động & trang Sổ tay:** mỗi câu làm sai (trắc nghiệm, điền từ, sắp xếp) tự được ghi cục bộ kèm furigana dạng `日本[にほん]`. Mở **Sổ tay** từ popup để lọc, tìm kiếm, đánh dấu đã thuộc/xóa (kèm hoàn tác 5 giây) và **xuất CSV cho Anki**.
 - **Thời gian học & chuỗi ngày:** tự ghi nhận thời gian học (khi đang tập trung hoặc nghe video) và số câu làm/sai; xem thanh tiến độ trong popup và biểu đồ 30 ngày trong tab **Thống kê** của Sổ tay. *Giới hạn:* mở 2 tab cùng phát video thì thời gian có thể bị đếm trùng.
+- **Pomodoro (Shift + Z):** đồng hồ học/nghỉ đồng bộ giữa các tab, có thể gắn với chế độ tập trung (`Z`), âm báo WebAudio khi hết phiên (chỉ báo ở 1 tab), tự dừng video khi vào giờ nghỉ và không tự phát lại sau nghỉ.
 - **Dark mode (Shift + D) với 3 bộ màu (Shift + P hoặc chọn trong popup):**
     - *Rừng đêm* (mặc định): xanh rêu ngả teal, cùng họ màu với thương hiệu Dungmori.
     - *Than chì*: xám lạnh trung tính, màu nhấn xanh lá nổi bật nhất.
@@ -58,6 +59,7 @@ Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ c�
 | Shift + F | Ẩn / hiện furigana | Mọi nơi |
 | / | Tìm bài học | Mọi nơi |
 | Z | Chế độ tập trung | Mọi nơi |
+| Shift + Z | Bật / tắt Pomodoro | Mọi nơi |
 | Shift + D | Sáng / tối / theo hệ thống | Mọi nơi |
 | Shift + P | Đổi bộ màu tối | Mọi nơi |
 | ? | Bảng phím tắt | Mọi nơi |

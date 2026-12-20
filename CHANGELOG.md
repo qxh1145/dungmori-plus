@@ -3,6 +3,10 @@
 Mọi thay đổi đáng chú ý của extension được ghi ở đây.
 Định dạng theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 
+## [0.17.0] - 2026-12-21
+### Added
+- Pomodoro (`Shift + Z`) đồng bộ giữa các tab qua `chrome.storage.local`, chip đếm lùi góc dưới trái (bấm để tạm dừng/tiếp tục), âm báo bíp một tab, tự dừng video khi hết phiên học (không tự phát lại sau nghỉ) và tùy chọn gắn với chế độ tập trung trong nhóm **Pomodoro** của popup.
+
 ## [0.16.0] - 2026-12-21
 ### Added
 - Theo dõi thời gian học, thời gian xem video, số câu làm/sai và chuỗi ngày đạt mục tiêu; hiển thị thanh tiến độ hôm nay trong popup (nhóm Trạng thái) kèm cài đặt mục tiêu ngày (10–90 phút).

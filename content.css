@@ -475,6 +475,58 @@ html.dmx-dark .vjs-progress-holder .dmx-bm-pin { background: var(--d-brand); }
 }
 .dmx-bm-del:hover { background: var(--dmx-surface-2); color: var(--dmx-text); }
 
+/* ---------- Pomodoro (DMX-20) ---------- */
+.dmx-pomo {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 46;
+  border: 1px solid var(--dmx-line);
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: var(--dmx-surface);
+  color: var(--dmx-ink);
+  box-shadow: var(--dmx-shadow);
+  font: 700 12.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  cursor: pointer;
+}
+.dmx-pomo[hidden] { display: none !important; }
+.dmx-pomo.is-break { border-color: var(--dmx-accent); color: var(--dmx-accent); }
+.dmx-pomo.is-paused { opacity: 0.78; }
+html.dmx-pomo-on .dmx-hint { bottom: 58px; }
+.dmx-pomo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482400;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(10, 20, 18, 0.45);
+}
+.dmx-pomo-card {
+  width: min(400px, 100%);
+  background: var(--dmx-surface);
+  color: var(--dmx-text);
+  border: 1px solid var(--dmx-line);
+  border-radius: 16px;
+  padding: 20px 22px;
+  box-shadow: var(--dmx-shadow);
+  text-align: center;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.dmx-pomo-title { font-size: 18px; font-weight: 700; color: var(--dmx-ink); margin-bottom: 8px; }
+.dmx-pomo-desc { margin: 0 0 14px; color: var(--dmx-muted); font-size: 13px; }
+.dmx-pomo-skip {
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 16px;
+  background: var(--dmx-accent);
+  color: #062414;
+  font: 600 13.5px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+html.dmx-dark .dmx-pomo-skip { color: var(--d-on-accent); }
+
 /* ---------- Dark mode: ánh xạ màu của trang sang bộ màu tối ----------
  * Trang dùng màu hex viết cứng trong class Tailwind, nên ánh xạ theo từng nhóm class.
  */

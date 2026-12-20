@@ -111,6 +111,30 @@
         <label class="pal" data-pal="sepia"><input type="radio" name="palette" value="sepia"><span class="sw"><i style="background:#181410"></i><i style="background:#29231d"></i><i style="background:#cdbfaa"></i><i style="background:#8ccb6e"></i></span>Sepia đêm</label>
       </div>
     </section>
+
+    <section class="group">
+      <h2 class="group-title">Pomodoro</h2>
+      <label class="row"><span>Phiên học</span>
+        <select data-key="pomoWork" data-type="number">
+          <option value="15">15 phút</option>
+          <option value="20">20 phút</option>
+          <option value="25">25 phút</option>
+          <option value="30">30 phút</option>
+          <option value="45">45 phút</option>
+          <option value="50">50 phút</option>
+        </select>
+      </label>
+      <label class="row"><span>Giờ nghỉ</span>
+        <select data-key="pomoBreak" data-type="number">
+          <option value="3">3 phút</option>
+          <option value="5">5 phút</option>
+          <option value="10">10 phút</option>
+          <option value="15">15 phút</option>
+        </select>
+      </label>
+      <label class="row"><span>Tự bật cùng chế độ tập trung <small>Nhấn Z tự bắt đầu Pomodoro</small></span><input type="checkbox" data-key="pomoWithFocus"></label>
+      <label class="row"><span>Âm báo hết phiên <small>Phát tiếng bíp ngắn</small></span><input type="checkbox" data-key="pomoSound"></label>
+    </section>
   </main>
 
   <footer>

@@ -25,6 +25,10 @@
     notebookEnabled: true,
     statsEnabled: true,
     dailyGoal: 30,
+    pomoWork: 25,
+    pomoBreak: 5,
+    pomoWithFocus: false,
+    pomoSound: true,
     theater: false,
     chapterLayout: 'vertical', // vertical | horizontal
     tocMode: {}, // bucket -> expanded | rail | hidden
@@ -48,6 +52,10 @@
     notebookEnabled: 'sync',
     statsEnabled: 'sync',
     dailyGoal: 'sync',
+    pomoWork: 'sync',
+    pomoBreak: 'sync',
+    pomoWithFocus: 'sync',
+    pomoSound: 'sync',
     chapterLayout: 'sync',
     theater: 'local',
     tocMode: 'local',

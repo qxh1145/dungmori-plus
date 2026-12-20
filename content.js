@@ -418,6 +418,7 @@
     state.focus = !!on;
     state.tocOverride = null;
     apply();
+    emit('focus:change', { focus: state.focus });
     toast(state.focus ? 'Chế độ tập trung — Esc hoặc Z để thoát' : 'Thoát chế độ tập trung');
   }
   const mq = matchMedia('(prefers-color-scheme: dark)');

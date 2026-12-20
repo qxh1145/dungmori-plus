@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { DEFAULTS, AREA } = require('../shared/defaults.js');
 
-test('DEFAULTS is frozen and contains the 20 core settings', () => {
+test('DEFAULTS is frozen and contains the 24 core settings', () => {
   assert.equal(Object.isFrozen(DEFAULTS), true);
   assert.deepEqual(Object.keys(DEFAULTS).sort(), [
     'chapterLayout',
@@ -14,6 +14,10 @@ test('DEFAULTS is frozen and contains the 20 core settings', () => {
     'loopGap',
     'notebookEnabled',
     'palette',
+    'pomoBreak',
+    'pomoSound',
+    'pomoWithFocus',
+    'pomoWork',
     'quizKeys',
     'rate',
     'rateStep',
@@ -41,6 +45,10 @@ test('DEFAULTS is frozen and contains the 20 core settings', () => {
   assert.equal(DEFAULTS.notebookEnabled, true);
   assert.equal(DEFAULTS.statsEnabled, true);
   assert.equal(DEFAULTS.dailyGoal, 30);
+  assert.equal(DEFAULTS.pomoWork, 25);
+  assert.equal(DEFAULTS.pomoBreak, 5);
+  assert.equal(DEFAULTS.pomoWithFocus, false);
+  assert.equal(DEFAULTS.pomoSound, true);
   assert.equal(DEFAULTS.theater, false);
   assert.equal(DEFAULTS.chapterLayout, 'vertical');
   assert.deepEqual(DEFAULTS.tocMode, {});
@@ -69,4 +77,8 @@ test('AREA maps every DEFAULTS key to sync or local', () => {
   assert.equal(AREA.notebookEnabled, 'sync');
   assert.equal(AREA.statsEnabled, 'sync');
   assert.equal(AREA.dailyGoal, 'sync');
+  assert.equal(AREA.pomoWork, 'sync');
+  assert.equal(AREA.pomoBreak, 'sync');
+  assert.equal(AREA.pomoWithFocus, 'sync');
+  assert.equal(AREA.pomoSound, 'sync');
 });
