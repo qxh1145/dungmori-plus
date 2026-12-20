@@ -3,6 +3,10 @@
 Mọi thay đổi đáng chú ý của extension được ghi ở đây.
 Định dạng theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 
+## [0.3.2] - 2026-12-20
+### Changed
+- Giảm tải `MutationObserver` khi phát video (bỏ qua thay đổi thuộc tính trong thanh điều khiển Video.js và DOM của extension) và chỉ quét lại header/mục lục khi cần.
+
 ## [0.3.1] - 2026-12-20
 ### Fixed
 - Sửa lỗi bật Caps Lock rồi gõ `d` hoặc `p` bị nhận nhầm là `Shift + D` / `Shift + P`.

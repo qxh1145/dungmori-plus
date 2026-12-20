@@ -272,10 +272,13 @@
   // ---------------------------------------------------------------------------
   // Theater / kích thước video
   // ---------------------------------------------------------------------------
+  const dirty = { header: true, chapter: true };
+
   function setTheater(on) {
     S.theater = !!on;
     save({ theater: S.theater });
     state.tocOverride = null;
+    if (S.theater) dirty.chapter = true;
     apply();
     osd(S.theater ? 'Theater mode' : 'Thoát theater mode');
     if (S.theater) {
@@ -427,6 +430,7 @@
     toast(THEME_LABEL[S.theme]);
   }
   function markSiteHeader() {
+    if (!dirty.header && $('.dmx-site-header')) return;
     const hdr = $(SEL.headerInner);
     const fixed = hdr && hdr.closest('.fixed');
     if (fixed && !fixed.classList.contains('dmx-site-header')) fixed.classList.add('dmx-site-header');
@@ -436,6 +440,7 @@
       const r = el.getBoundingClientRect();
       if (r.top < 40 && r.height > 0 && r.height < 90 && r.width < 400) el.classList.add('dmx-site-header');
     }
+    if ($('.dmx-site-header')) dirty.header = false;
   }
 
   // ---------------------------------------------------------------------------
@@ -733,6 +738,8 @@
     const tl = $(SEL.tabLesson);
     const inner = tl && tl.firstElementChild;
     if (!inner) return;
+    if (!dirty.chapter && block && inner.contains(block) && !block.hidden) return;
+    dirty.chapter = false;
     const data = readChapter();
     if (!data || !data.groups.length) return;
     if (!block || !inner.contains(block)) {
@@ -949,6 +956,34 @@
     }
   }
 
+  function isExtensionNode(node) {
+    let el = node && node.nodeType === 1 ? node : node && node.parentElement;
+    while (el && el !== document.body && el !== document.documentElement) {
+      if (el.classList && el.classList.length) {
+        for (const c of el.classList) {
+          if (c.startsWith('dmx-') && c !== 'dmx-site-header') return true;
+        }
+      }
+      el = el.parentElement;
+    }
+    return false;
+  }
+
+  function onMutations(records) {
+    const toc = $(SEL.toc);
+    let relevant = false;
+    for (const r of records) {
+      const t = r.target && r.target.nodeType === 1 ? r.target : r.target && r.target.parentElement;
+      if (!t || isExtensionNode(t)) continue;
+      if (t.closest && t.closest('.vjs-text-track-display')) continue;
+      if (r.type === 'attributes' && t.closest && t.closest('.vjs-control-bar')) continue;
+      if (r.type === 'childList' && t.closest && t.closest('.vjs-progress-control, .vjs-time-control, .vjs-volume-panel')) continue;
+      relevant = true;
+      if (toc && (toc.contains(t) || t.contains(toc))) dirty.chapter = true;
+    }
+    if (relevant) scheduleEnsure();
+  }
+
   let moTimer = 0;
   function scheduleEnsure() {
     if (moTimer) return;
@@ -979,11 +1014,12 @@
     }, { passive: true });
     let lastBucket = bucket();
     window.addEventListener('resize', () => {
+      dirty.header = true;
       if (bucket() !== lastBucket) { lastBucket = bucket(); state.tocOverride = null; }
       apply();
     });
     mq.addEventListener('change', applyTheme);
-    new MutationObserver(scheduleEnsure).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled', 'style'] });
+    new MutationObserver(onMutations).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled', 'style'] });
     if (hasChrome && chrome.storage.onChanged) {
       chrome.storage.onChanged.addListener((changes, area) => {
         if (area !== 'local' && area !== 'sync') return;
@@ -996,6 +1032,7 @@
         }
         if (keys.length) {
           state.chapterSig = '';
+          dirty.chapter = true;
           apply();
           emit('settings', { keys });
         }

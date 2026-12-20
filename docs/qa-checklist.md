@@ -50,3 +50,4 @@
 | 27 | Fallback `localStorage` ở fixture | Đổi theme/palette trên fixture, tải lại trang vẫn giữ giá trị (`dmx:*`) | Fixture lesson |
 | 28 | Lõi mở rộng (`?extra=probe`) | `Shift+Q` toast `probe`, bảng `?` có dòng probe, lỗi `ensure` chỉ cảnh báo 1 lần `[DMX] probe`, `lesson:change` phát 1 lần khi bấm bài khác | Fixture lesson (`?extra=probe`) |
 | 29 | Overlay + Esc & Caps Lock | Đang focus có overlay mở: Esc đầu đóng overlay, Esc sau thoát focus; Caps Lock + `d` không đổi theme | Fixture lesson (`?extra=probe`) |
+| 30 | Tối ưu MutationObserver & cờ bẩn | Khi video cập nhật progress bar liên tục: `ensureUI` ≤ 1 lần/giây; gỡ và tạo lại `.vjs-control-bar` vẫn chèn lại nút theater; đổi % trong mục lục vẫn cập nhật khối **Bài trong chương** | Fixture lesson / Trang thật |
