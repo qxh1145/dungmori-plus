@@ -3,6 +3,11 @@
 Mọi thay đổi đáng chú ý của extension được ghi ở đây.
 Định dạng theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 
+## [0.9.0] - 2026-12-21
+### Added
+- Lặp A–B để luyện shadowing: nhấn `A` lần 1 đặt điểm A, lần 2 đặt điểm B (cách ≥ 0,5 giây), lần 3 tắt; đánh dấu đoạn A–B ngay trên thanh tiến trình video.
+- Thêm tùy chọn **Nghỉ giữa các lần lặp** (0–5 giây) trong popup (nhóm Video), vẫn hoạt động dự phòng khi chuyển tab ẩn hoặc dùng PiP.
+
 ## [0.8.0] - 2026-12-21
 ### Added
 - Phím `Shift + F` và công tắc **Ẩn furigana** trong popup (nhóm Học tập) để ẩn `<rt>` không nhảy dòng và rê chuột xem lại từng từ.

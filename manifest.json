@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Dungmori Study Plus",
   "short_name": "DM Plus",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Học Dungmori nhanh hơn: phím tắt trắc nghiệm & video, theater mode, kéo giãn video, mục lục gắn cột, chế độ tập trung, dark mode.",
   "icons": {
     "16": "icons/icon16.png",
@@ -25,7 +25,16 @@
         "https://dungmori.com/khoa-hoc/*",
         "https://www.dungmori.com/khoa-hoc/*"
       ],
-      "js": ["shared/defaults.js", "shared/store.js", "features/video-extra.js", "features/lesson-nav.js", "features/furigana.js", "content.js"],
+      "js": [
+        "shared/defaults.js",
+        "shared/store.js",
+        "lib/loop-state.js",
+        "features/video-extra.js",
+        "features/lesson-nav.js",
+        "features/furigana.js",
+        "features/ab-loop.js",
+        "content.js"
+      ],
       "css": ["content.css"],
       "run_at": "document_idle"
     }

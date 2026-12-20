@@ -1,4 +1,4 @@
-# Dungmori Study Plus (v0.8.0)
+# Dungmori Study Plus (v0.9.0)
 
 Extension Chrome giúp học trên trang bài học của Dungmori nhanh hơn. Nó chỉ thay đổi giao diện phía trình duyệt, không đụng tới tài khoản hay dữ liệu của Dungmori.
 
@@ -14,7 +14,7 @@ Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ c�
 ## Tính năng
 
 - **Trắc nghiệm bằng bàn phím:** phím 1–4 (tới 9) chọn đáp án, trang chấm ngay; Enter để LÀM TIẾP. Sau khi đã chấm, phím số bị khóa để không chọn nhầm. Chỉ áp dụng cho câu trắc nghiệm.
-- **Video:** luôn đúng tỉ lệ 16:9 (không còn viền đen). Có phím tắt kiểu YouTube, tua nhanh theo % (`0–9`), Picture-in-Picture (`I`), chọn tốc độ phát ngay trong popup (tùy chọn bước `0,1x` hoặc `0,25x`) và nhớ tốc độ cho các bài sau.
+- **Video:** luôn đúng tỉ lệ 16:9 (không còn viền đen). Có phím tắt kiểu YouTube, tua nhanh theo % (`0–9`), Picture-in-Picture (`I`), lặp A–B cho shadowing (`A`, tùy chọn nghỉ 0–5 giây trong popup), chọn tốc độ phát ngay trong popup (tùy chọn bước `0,1x` hoặc `0,25x`) và nhớ tốc độ cho các bài sau.
 - **Theater mode (T hoặc nút trên thanh video):** video giãn hết chiều ngang, không cần full screen. Cuộn xuống có khối **Bài trong chương** với nút đổi danh sách dọc ↔ hàng ngang.
 - **Kéo giãn video:** rê chuột vào video, kéo tay nắm ở góc dưới phải (giữ Shift để kéo tự do). Double-click tay nắm để về mặc định.
 - **Mục lục gắn cột:** không còn che nội dung. Có 3 trạng thái: mở rộng (kéo mép trái để đổi độ rộng), thu gọn thành thanh mỏng, ẩn. Nút "Ẩn" của trang sẽ thu mục lục về thanh mỏng.
@@ -41,6 +41,7 @@ Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ c�
 | R | Nghe lại 5 giây | Tab Bài học |
 | 0 – 9 | Tua tới 0–90% video | Tab Bài học |
 | I | Picture-in-Picture | Tab Bài học |
+| A | Lặp A–B: đặt A → đặt B → tắt | Tab Bài học |
 | ↑ / ↓ | Âm lượng | Khi trỏ chuột trên video |
 | Shift + < / > | Giảm / tăng tốc độ (bước chỉnh trong popup) | Tab Bài học |
 | M | Tắt / bật tiếng | Tab Bài học |

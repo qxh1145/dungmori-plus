@@ -20,6 +20,7 @@
     player: '#my-video',
     video: '#my-video_html5_api, #my-video video',
     controlBar: '#my-video .vjs-control-bar',
+    progressHolder: '#my-video .vjs-progress-holder',
     fullscreenBtn: '#my-video .vjs-fullscreen-control',
     toc: '#container-list-course',
     tocScroller: '.overflow-y-auto',

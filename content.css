@@ -333,6 +333,32 @@ html.dmx-focus #lesson-basic-container { min-height: 100vh !important; }
 html.dmx-nofuri #application rt { visibility: hidden; }
 html.dmx-nofuri #application ruby:hover rt { visibility: visible; }
 
+/* ---------- Lặp A–B trên thanh tiến trình ---------- */
+.vjs-progress-holder .dmx-ab-marker {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  pointer-events: none;
+  z-index: 4;
+}
+.vjs-progress-holder .dmx-ab-marker.is-pin {
+  width: 2px;
+  margin-left: -1px;
+  background: var(--dmx-accent);
+}
+.vjs-progress-holder .dmx-ab-marker.is-range {
+  border-left: 2px solid var(--dmx-accent);
+  border-right: 2px solid var(--dmx-accent);
+  box-sizing: border-box;
+}
+.vjs-progress-holder .dmx-ab-marker.is-range::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--dmx-accent);
+  opacity: 0.35;
+}
+
 /* ---------- Dark mode: ánh xạ màu của trang sang bộ màu tối ----------
  * Trang dùng màu hex viết cứng trong class Tailwind, nên ánh xạ theo từng nhóm class.
  */

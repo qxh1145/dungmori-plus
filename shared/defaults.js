@@ -19,6 +19,7 @@
     palette: 'forest', // forest | graphite | sepia (bộ màu khi ở chế độ tối)
     rate: 1,
     rateStep: 0.25,
+    loopGap: 0,
     theater: false,
     chapterLayout: 'vertical', // vertical | horizontal
     tocMode: {}, // bucket -> expanded | rail | hidden
@@ -36,6 +37,7 @@
     palette: 'sync',
     rate: 'sync',
     rateStep: 'sync',
+    loopGap: 'sync',
     chapterLayout: 'sync',
     theater: 'local',
     tocMode: 'local',
