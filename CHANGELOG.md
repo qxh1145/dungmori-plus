@@ -3,6 +3,10 @@
 Mọi thay đổi đáng chú ý của extension được ghi ở đây.
 Định dạng theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 
+## [0.11.0] - 2026-12-21
+### Added
+- Phím `R` ở tab Bài tập để nghe lại audio câu hỏi (ưu tiên `<audio>`, dự phòng nút phát SVG của câu nghe); không ảnh hưởng video bài học.
+
 ## [0.10.0] - 2026-12-21
 ### Added
 - Tra từ nhanh: bôi đen chữ Nhật trong nội dung bài (1–30 ký tự, tự lọc bỏ `<rt>`/`<rp>`) hiện bong bóng mở Mazii hoặc Jisho. Chỉ gửi từ khi người dùng bấm nút.

@@ -15,6 +15,8 @@
     tabLesson: '#tabLesson',
     tabExercise: '#tabExercise',
     question: '.wrap-question',
+    questionAudio: 'audio',
+    questionAudioBtn: 'svg.cursor-pointer, .buttonAudio',
     checkButton: '#checkButton',
     videoWrapper: '#video-wrapper',
     player: '#my-video',
