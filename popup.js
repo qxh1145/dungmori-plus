@@ -1,7 +1,74 @@
 const DEFAULTS = globalThis.DMX.DEFAULTS;
 const store = globalThis.DMX.store;
+const ISSUE_URL = 'https://github.com/qxh1145/dungmori-plus/issues/new';
+
+function setStatusIdle(el) {
+  el.className = 'status is-idle';
+  el.textContent = 'Mở (hoặc tải lại) một trang bài học Dungmori để dùng extension.';
+}
+
+function renderHealthResult(el, res) {
+  if (!res || !Array.isArray(res.items)) {
+    setStatusIdle(el);
+    return;
+  }
+  el.replaceChildren();
+  const missing = res.items.filter((x) => x.level === 'error' && !x.found);
+  if (missing.length) {
+    el.className = 'status is-warn';
+    const title = document.createElement('strong');
+    title.textContent = 'Không tìm thấy một số thành phần trên trang:';
+    const ul = document.createElement('ul');
+    ul.className = 'status-list';
+    for (const item of missing) {
+      const li = document.createElement('li');
+      li.textContent = item.name;
+      ul.appendChild(li);
+    }
+    const link = document.createElement('a');
+    link.href = ISSUE_URL;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'Báo lỗi';
+    el.append(title, ul, link);
+    return;
+  }
+  el.className = 'status is-ok';
+  const ok = document.createElement('span');
+  ok.textContent = '✓ Đang hoạt động trên tab này';
+  el.appendChild(ok);
+  const infos = res.items.filter((x) => x.level === 'info');
+  for (const info of infos) {
+    const note = document.createElement('span');
+    note.className = 'status-note';
+    note.textContent = info.name;
+    el.appendChild(note);
+  }
+}
+
+async function renderHealth() {
+  const el = document.getElementById('status');
+  if (!el) return;
+  if (typeof chrome === 'undefined' || !chrome.tabs || !chrome.tabs.query) {
+    setStatusIdle(el);
+    return;
+  }
+  try {
+    const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+    const tab = tabs && tabs[0];
+    if (!tab || tab.id == null) {
+      setStatusIdle(el);
+      return;
+    }
+    const res = await chrome.tabs.sendMessage(tab.id, { type: 'dmx:health' });
+    renderHealthResult(el, res);
+  } catch (_) {
+    setStatusIdle(el);
+  }
+}
 
 (async () => {
+  renderHealth();
   await store.migrate();
   const saved = await store.get(Object.keys(DEFAULTS));
   const s = { ...DEFAULTS, ...saved };

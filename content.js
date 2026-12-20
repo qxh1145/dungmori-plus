@@ -990,6 +990,32 @@
     moTimer = setTimeout(() => { moTimer = 0; ensureUI(); }, 150);
   }
 
+  function health() {
+    const context = isExercise() ? 'exercise' : isLesson() ? 'lesson' : 'other';
+    const items = [
+      { name: 'Khung ứng dụng', sel: SEL.app, found: !!$(SEL.app), level: 'error' },
+      { name: 'Nội dung bài học', sel: SEL.lessonMain, found: !!$(SEL.lessonMain), level: 'error' },
+      { name: 'Mục lục khóa học', sel: SEL.toc, found: !!$(SEL.toc), level: 'error' },
+    ];
+    if (context === 'lesson') {
+      if ($(SEL.videoWrapper)) {
+        items.push(
+          { name: 'Trình phát video', sel: SEL.player, found: !!$(SEL.player), level: 'error' },
+          { name: 'Thẻ video', sel: SEL.video, found: !!$(SEL.video), level: 'error' },
+          { name: 'Thanh điều khiển video', sel: SEL.controlBar, found: !!$(SEL.controlBar), level: 'error' },
+        );
+      } else {
+        items.push({ name: 'Bài này không có video', sel: SEL.videoWrapper, found: true, level: 'info' });
+      }
+    } else if (context === 'exercise') {
+      items.push(
+        { name: 'Khung câu hỏi', sel: SEL.question, found: !!$(SEL.question), level: 'error' },
+        { name: 'Nút kiểm tra / làm tiếp', sel: SEL.checkButton, found: !!$(SEL.checkButton), level: 'error' },
+      );
+    }
+    return { context, items };
+  }
+
   async function init() {
     store.onInvalidated(() => toast('Extension vừa cập nhật — tải lại trang để tiếp tục'));
     window.addEventListener('pagehide', () => { store.flush(); });
@@ -1038,8 +1064,13 @@
         }
       });
     }
+    if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage) {
+      chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+        if (msg && msg.type === 'dmx:health') sendResponse(health());
+      });
+    }
     // Cho phép kiểm tra nhanh từ DevTools
-    window.__dmx = { get S() { return S; }, state, apply, quizState, features, ctx, metrics };
+    window.__dmx = { get S() { return S; }, state, apply, quizState, features, ctx, metrics, health };
   }
 
   if ($(SEL.lessonMain) || $(SEL.tabLesson) || $(SEL.tabExercise)) init();

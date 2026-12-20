@@ -14,28 +14,44 @@
     </div>
   </header>
 
-  <section>
-    <label class="row"><span>Phím tắt trắc nghiệm <small>1–4 chọn, Enter làm tiếp</small></span><input type="checkbox" data-key="quizKeys"></label>
-    <label class="row"><span>Phím tắt video <small>Space, J/L, ←/→, R, M…</small></span><input type="checkbox" data-key="videoKeys"></label>
-    <label class="row"><span>Gắn mục lục thành cột <small>Không che nội dung, kéo rộng được</small></span><input type="checkbox" data-key="tocDock"></label>
-    <label class="row"><span>Hiện gợi ý phím <small>Dòng nhỏ ở góc dưới trái</small></span><input type="checkbox" data-key="hints"></label>
-    <label class="row"><span>Theater mode</span><input type="checkbox" data-key="theater"></label>
-    <label class="row"><span>Giao diện</span>
-      <select data-key="theme">
-        <option value="light">Sáng</option>
-        <option value="dark">Tối</option>
-        <option value="system">Theo hệ thống</option>
-      </select>
-    </label>
-    <div class="row palette-row">
-      <span>Bộ màu tối <small>Áp dụng khi giao diện tối</small></span>
-    </div>
-    <div class="palettes" role="radiogroup" aria-label="Bộ màu tối">
-      <label class="pal" data-pal="forest"><input type="radio" name="palette" value="forest"><span class="sw"><i style="background:#0e1513"></i><i style="background:#1c2925"></i><i style="background:#9fd9c6"></i><i style="background:#5acf68"></i></span>Rừng đêm</label>
-      <label class="pal" data-pal="graphite"><input type="radio" name="palette" value="graphite"><span class="sw"><i style="background:#111316"></i><i style="background:#20242a"></i><i style="background:#b9bfc6"></i><i style="background:#57d061"></i></span>Than chì</label>
-      <label class="pal" data-pal="sepia"><input type="radio" name="palette" value="sepia"><span class="sw"><i style="background:#181410"></i><i style="background:#29231d"></i><i style="background:#cdbfaa"></i><i style="background:#8ccb6e"></i></span>Sepia đêm</label>
-    </div>
-  </section>
+  <main class="groups">
+    <section class="group">
+      <h2 class="group-title">Trạng thái</h2>
+      <div id="status" class="status is-idle" role="status">Đang kiểm tra tab hiện tại…</div>
+    </section>
+
+    <section class="group">
+      <h2 class="group-title">Học tập</h2>
+      <label class="row"><span>Phím tắt trắc nghiệm <small>1–4 chọn, Enter làm tiếp</small></span><input type="checkbox" data-key="quizKeys"></label>
+      <label class="row"><span>Hiện gợi ý phím <small>Dòng nhỏ ở góc dưới trái</small></span><input type="checkbox" data-key="hints"></label>
+    </section>
+
+    <section class="group">
+      <h2 class="group-title">Video</h2>
+      <label class="row"><span>Phím tắt video <small>Space, J/L, ←/→, R, M…</small></span><input type="checkbox" data-key="videoKeys"></label>
+      <label class="row"><span>Theater mode</span><input type="checkbox" data-key="theater"></label>
+    </section>
+
+    <section class="group">
+      <h2 class="group-title">Giao diện</h2>
+      <label class="row"><span>Gắn mục lục thành cột <small>Không che nội dung, kéo rộng được</small></span><input type="checkbox" data-key="tocDock"></label>
+      <label class="row"><span>Giao diện</span>
+        <select data-key="theme">
+          <option value="light">Sáng</option>
+          <option value="dark">Tối</option>
+          <option value="system">Theo hệ thống</option>
+        </select>
+      </label>
+      <div class="row palette-row">
+        <span>Bộ màu tối <small>Áp dụng khi giao diện tối</small></span>
+      </div>
+      <div class="palettes" role="radiogroup" aria-label="Bộ màu tối">
+        <label class="pal" data-pal="forest"><input type="radio" name="palette" value="forest"><span class="sw"><i style="background:#0e1513"></i><i style="background:#1c2925"></i><i style="background:#9fd9c6"></i><i style="background:#5acf68"></i></span>Rừng đêm</label>
+        <label class="pal" data-pal="graphite"><input type="radio" name="palette" value="graphite"><span class="sw"><i style="background:#111316"></i><i style="background:#20242a"></i><i style="background:#b9bfc6"></i><i style="background:#57d061"></i></span>Than chì</label>
+        <label class="pal" data-pal="sepia"><input type="radio" name="palette" value="sepia"><span class="sw"><i style="background:#181410"></i><i style="background:#29231d"></i><i style="background:#cdbfaa"></i><i style="background:#8ccb6e"></i></span>Sepia đêm</label>
+      </div>
+    </section>
+  </main>
 
   <footer>
     <button id="reset">Đặt lại kích thước video &amp; mục lục</button>
