@@ -1,4 +1,4 @@
-# Dungmori Study Plus (v0.2.2)
+# Dungmori Study Plus (v0.2.3)
 
 Extension Chrome giúp học trên trang bài học của Dungmori nhanh hơn. Nó chỉ thay đổi giao diện phía trình duyệt, không đụng tới tài khoản hay dữ liệu của Dungmori.
 

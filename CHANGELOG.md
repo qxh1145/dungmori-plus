@@ -3,6 +3,10 @@
 Mọi thay đổi đáng chú ý của extension được ghi ở đây.
 Định dạng theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 
+## [0.2.3] - 2026-12-20
+### Changed
+- Gom toàn bộ giá trị cài đặt mặc định về một nguồn duy nhất (`shared/defaults.js`) dùng chung cho content script và popup.
+
 ## [0.2.2] - 2026-12-06
 ### Fixed
 - Dark mode: ô điền từ (câu điền Hiragana) giờ hiện nền và viền đỏ khi sai, xanh khi đúng, cả lúc chấm và lúc xem lại bài.

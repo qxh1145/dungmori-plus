@@ -33,20 +33,7 @@
   // ---------------------------------------------------------------------------
   // Settings / storage
   // ---------------------------------------------------------------------------
-  const DEFAULTS = {
-    quizKeys: true,
-    videoKeys: true,
-    hints: true,
-    tocDock: true,
-    theme: 'light', // light | dark | system
-    palette: 'forest', // forest | graphite | sepia (bộ màu khi ở chế độ tối)
-    rate: 1,
-    theater: false,
-    chapterLayout: 'vertical', // vertical | horizontal
-    tocMode: {}, // bucket -> expanded | rail | hidden
-    tocWidth: {}, // bucket -> px
-    videoSize: {}, // bucket -> {w, h?}
-  };
+  const DEFAULTS = globalThis.DMX.DEFAULTS;
   const KEYS = Object.keys(DEFAULTS);
   const hasChrome = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
   const store = {

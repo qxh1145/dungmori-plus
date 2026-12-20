@@ -1,4 +1,4 @@
-const DEFAULTS = { quizKeys: true, videoKeys: true, tocDock: true, hints: true, theater: false, theme: 'light', palette: 'forest' };
+const DEFAULTS = globalThis.DMX.DEFAULTS;
 
 (async () => {
   const saved = await chrome.storage.local.get(Object.keys(DEFAULTS));
