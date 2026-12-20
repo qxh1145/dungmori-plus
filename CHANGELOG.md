@@ -3,6 +3,10 @@
 Mọi thay đổi đáng chú ý của extension được ghi ở đây.
 Định dạng theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 
+## [0.18.0] - 2026-12-21
+### Added
+- Câu sắp xếp: gắn số `1–9` lên các mảnh còn trong kho; nhấn `1–9` chọn mảnh, `Backspace` trả mảnh vừa xếp về kho, `Enter` kiểm tra / làm tiếp; khóa phím sau khi chấm và tắt khi tắt "Phím tắt trắc nghiệm".
+
 ## [0.17.0] - 2026-12-21
 ### Added
 - Pomodoro (`Shift + Z`) đồng bộ giữa các tab qua `chrome.storage.local`, chip đếm lùi góc dưới trái (bấm để tạm dừng/tiếp tục), âm báo bíp một tab, tự dừng video khi hết phiên học (không tự phát lại sau nghỉ) và tùy chọn gắn với chế độ tập trung trong nhóm **Pomodoro** của popup.
