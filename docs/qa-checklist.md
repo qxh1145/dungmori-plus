@@ -55,3 +55,4 @@
 | 32 | Popup theo nhóm & dải trạng thái | Popup chia nhóm Trạng thái / Học tập / Video / Giao diện, cao ≤ 600 px; mở ở tab ngoài Dungmori không báo lỗi console | Trang thật / Fixture |
 | 33 | `0–9` tua theo % video | Tab Bài học: `5` tới 50% (OSD `50%`), `0` về đầu, numpad chạy giống hàng phím số; không chạy ở tab Bài tập, ô nhập `/` hoặc khi tắt `videoKeys` | Trang thật (hoặc fixture có mp4) |
 | 34 | `I` bật/tắt Picture-in-Picture | Tab Bài học: `I` mở PiP, `I` lần nữa đóng PiP và video phát tiếp; giữ phím `I` không bật/tắt liên tục; tắt `videoKeys` thì không tác dụng | Trang thật (hoặc fixture có mp4) |
+| 35 | `N` / `Shift + N` chuyển bài | Bài giữa chương chuyển đúng bài đích kèm toast tên bài (kể cả khi mục lục ẩn); ở bài đầu/cuối hiện `"Hết chương — mở mục lục (B) để chọn chương tiếp"`; giữ phím chỉ chuyển 1 bài; đang gõ trong ô nhập thì gõ chữ bình thường | Fixture lesson / Trang thật |

@@ -3,6 +3,10 @@
 Mọi thay đổi đáng chú ý của extension được ghi ở đây.
 Định dạng theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 
+## [0.6.0] - 2026-12-21
+### Added
+- Phím `N` / `Shift + N` để chuyển sang bài tiếp hoặc bài trước trong chương hiện tại (chạy ở cả tab Bài học lẫn Bài tập, kể cả khi mục lục đang ẩn).
+
 ## [0.5.0] - 2026-12-21
 ### Added
 - Phím `0–9` (kể cả bàn phím số) tua nhanh tới 0–90% thời lượng video trong tab Bài học.

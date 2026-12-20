@@ -1,4 +1,4 @@
-# Dungmori Study Plus (v0.5.0)
+# Dungmori Study Plus (v0.6.0)
 
 Extension Chrome giúp học trên trang bài học của Dungmori nhanh hơn. Nó chỉ thay đổi giao diện phía trình duyệt, không đụng tới tài khoản hay dữ liệu của Dungmori.
 
@@ -19,6 +19,7 @@ Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ c�
 - **Kéo giãn video:** rê chuột vào video, kéo tay nắm ở góc dưới phải (giữ Shift để kéo tự do). Double-click tay nắm để về mặc định.
 - **Mục lục gắn cột:** không còn che nội dung. Có 3 trạng thái: mở rộng (kéo mép trái để đổi độ rộng), thu gọn thành thanh mỏng, ẩn. Nút "Ẩn" của trang sẽ thu mục lục về thanh mỏng.
 - **Chế độ tập trung (Z):** ẩn header và mục lục.
+- **Chuyển bài nhanh (N / Shift + N):** sang bài tiếp hoặc bài trước ngay trong chương hiện tại, kể cả khi mục lục đang thu gọn hoặc ẩn.
 - **Dark mode (Shift + D) với 3 bộ màu (Shift + P hoặc chọn trong popup):**
     - *Rừng đêm* (mặc định): xanh rêu ngả teal, cùng họ màu với thương hiệu Dungmori.
     - *Than chì*: xám lạnh trung tính, màu nhấn xanh lá nổi bật nhất.
@@ -45,6 +46,7 @@ Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ c�
 | F | Full screen | Tab Bài học |
 | T | Theater mode | Mọi nơi |
 | B | Mục lục: mở rộng → thu gọn → ẩn | Mọi nơi |
+| N / Shift + N | Bài tiếp / bài trước | Mọi nơi |
 | / | Tìm bài học | Mọi nơi |
 | Z | Chế độ tập trung | Mọi nơi |
 | Shift + D | Sáng / tối / theo hệ thống | Mọi nơi |
