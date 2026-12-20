@@ -12,10 +12,15 @@ function makeStorageArea(opts = {}) {
     calls,
     async get(keys) {
       calls.get++;
+      if (keys == null) return Object.assign({}, data);
       const list = Array.isArray(keys) ? keys : [keys];
       const out = {};
       for (const k of list) if (k in data) out[k] = data[k];
       return out;
+    },
+    async remove(keys) {
+      const list = Array.isArray(keys) ? keys : [keys];
+      for (const k of list) delete data[k];
     },
     async set(obj) {
       calls.set++;
@@ -126,10 +131,31 @@ test('falls back to localStorage when chrome.storage is unavailable', async () =
   const fakeLs = {
     getItem: (k) => (mem.has(k) ? mem.get(k) : null),
     setItem: (k, v) => mem.set(k, v),
+    removeItem: (k) => mem.delete(k),
+    key: (i) => Array.from(mem.keys())[i] || null,
+    get length() { return mem.size; },
   };
   const s = createStore({ chrome: null, localStorage: fakeLs, AREA, warn: () => {} });
-  await s.set({ theme: 'dark', theater: true });
+  await s.set({ theme: 'dark', theater: true, 'nb:1': { id: '1' } });
   assert.equal(mem.get('dmx:theme'), '"dark"');
   assert.deepEqual(await s.get(['theme', 'theater']), { theme: 'dark', theater: true });
+  assert.deepEqual(await s.getByPrefix('nb:'), { 'nb:1': { id: '1' } });
+  await s.remove(['nb:1']);
+  assert.deepEqual(await s.getByPrefix('nb:'), {});
   assert.equal(await s.migrate(), false);
+});
+
+test('getLocalAll, getByPrefix, and remove work with chrome.storage', async () => {
+  const chrome = makeChrome({
+    local: { theater: true, 'nb:a': { id: 'a' }, 'nb:b': { id: 'b' }, 'bm:/l': [] },
+    sync: { theme: 'dark' },
+  });
+  const s = createStore({ chrome, AREA, warn: () => {} });
+  assert.deepEqual(await s.getByPrefix('nb:'), { 'nb:a': { id: 'a' }, 'nb:b': { id: 'b' } });
+  const all = await s.getLocalAll();
+  assert.equal(all.theater, true);
+  assert.equal('nb:a' in all, true);
+  await s.remove(['nb:a', 'theme']);
+  assert.deepEqual(await s.getByPrefix('nb:'), { 'nb:b': { id: 'b' } });
+  assert.equal('theme' in chrome.storage.sync.data, false);
 });

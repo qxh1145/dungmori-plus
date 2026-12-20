@@ -108,6 +108,13 @@ async function renderHealth() {
       store.set(patch);
     });
   }
+  const nbCountEl = document.getElementById('nb-count');
+  if (nbCountEl && typeof store.getByPrefix === 'function') {
+    store.getByPrefix('nb:').then((entries) => {
+      const unmastered = Object.values(entries).filter((e) => e && !e.mastered).length;
+      nbCountEl.textContent = `${unmastered} câu chưa thuộc`;
+    }).catch(() => {});
+  }
   const msg = document.getElementById('msg');
   document.getElementById('reset').addEventListener('click', async () => {
     await store.set({ videoSize: {}, tocWidth: {}, tocMode: {} });

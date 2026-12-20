@@ -22,6 +22,7 @@
     loopGap: 0,
     dictEnabled: true,
     dictProvider: 'mazii',
+    notebookEnabled: true,
     theater: false,
     chapterLayout: 'vertical', // vertical | horizontal
     tocMode: {}, // bucket -> expanded | rail | hidden
@@ -42,6 +43,7 @@
     loopGap: 'sync',
     dictEnabled: 'sync',
     dictProvider: 'sync',
+    notebookEnabled: 'sync',
     chapterLayout: 'sync',
     theater: 'local',
     tocMode: 'local',

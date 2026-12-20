@@ -3,6 +3,11 @@
 Mọi thay đổi đáng chú ý của extension được ghi ở đây.
 Định dạng theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 
+## [0.13.0] - 2026-12-21
+### Added
+- Tự động ghi lại câu làm sai (trắc nghiệm, điền từ, sắp xếp) vào bộ nhớ cục bộ `chrome.storage.local` (`nb:*`), giữ furigana dạng `日本[にほん]`, đếm số lần sai và giới hạn trần 2.000 mục.
+- Thêm công tắc **Lưu câu làm sai** và bộ đếm câu chưa thuộc trong nhóm **Học tập** của popup.
+
 ## [0.12.0] - 2026-12-21
 ### Added
 - Tự focus ô trống đầu tiên cho câu điền từ và bắt phím `Enter` ở pha capture (chống đụng hotkey gốc, bỏ qua IME) để chuyển ô kế → kiểm tra → làm tiếp.

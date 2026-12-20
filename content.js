@@ -1074,6 +1074,7 @@
           apply();
           emit('settings', { keys });
         }
+        if (area === 'local') emit('storage:local', { changes });
       });
     }
     if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage) {

@@ -1,4 +1,4 @@
-# Dungmori Study Plus (v0.12.0)
+# Dungmori Study Plus (v0.13.0)
 
 Extension Chrome giúp học trên trang bài học của Dungmori nhanh hơn. Nó chỉ thay đổi giao diện phía trình duyệt, không đụng tới tài khoản hay dữ liệu của Dungmori.
 
@@ -22,6 +22,7 @@ Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ c�
 - **Chuyển bài nhanh (N / Shift + N):** sang bài tiếp hoặc bài trước ngay trong chương hiện tại, kể cả khi mục lục đang thu gọn hoặc ẩn.
 - **Ẩn/hiện furigana (Shift + F):** ẩn toàn bộ `<rt>` mà không làm xê dịch dòng chữ; rê chuột lên từng từ để xem cách đọc. Có công tắc đồng bộ trong popup (nhóm Học tập).
 - **Tra từ nhanh (Mazii / Jisho):** bôi đen chữ tiếng Nhật (1–30 ký tự, tự bỏ furigana `<rt>`/`<rp>`) để hiện bong bóng tra từ. Dữ liệu chỉ được mở sang Mazii/Jisho khi bạn bấm nút.
+- **Sổ câu sai tự động:** mỗi câu làm sai (trắc nghiệm, điền từ, sắp xếp) tự được ghi cục bộ kèm furigana dạng `日本[にほん]`, đếm số lần sai và hiển thị số câu chưa thuộc trong popup.
 - **Dark mode (Shift + D) với 3 bộ màu (Shift + P hoặc chọn trong popup):**
     - *Rừng đêm* (mặc định): xanh rêu ngả teal, cùng họ màu với thương hiệu Dungmori.
     - *Than chì*: xám lạnh trung tính, màu nhấn xanh lá nổi bật nhất.
@@ -61,6 +62,12 @@ Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ c�
 | Esc | Đóng bảng / thoát tập trung | Mọi nơi |
 
 Phím tắt tự tắt khi bạn đang gõ trong ô nhập, và không đụng tới tổ hợp Ctrl / Cmd / Alt.
+
+## Dữ liệu và quyền riêng tư
+
+- Cài đặt giao diện và phím tắt nhỏ được lưu qua `chrome.storage.sync` (đồng bộ theo tài khoản Chrome). Kích thước màn hình (`theater`, mục lục, video) lưu ở `chrome.storage.local`.
+- Dữ liệu học tập (sổ câu sai `nb:*`) chỉ lưu cục bộ trên máy trong `chrome.storage.local`, không gửi tới bất kỳ máy chủ nào (tính năng tra từ chỉ mở tab Mazii/Jisho khi bạn bấm nút).
+- Bạn có thể xóa từng mục trong trang Sổ tay, hoặc xóa toàn bộ dữ liệu bằng cách gỡ extension.
 
 ## Ghi chú kỹ thuật
 

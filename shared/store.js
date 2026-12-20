@@ -227,7 +227,75 @@
       }
     }
 
-    return { get, set, flush, migrate, onInvalidated, areaOf };
+    async function getLocalAll() {
+      if (!hasChromeStorage()) {
+        const out = {};
+        if (!ls) return out;
+        for (let i = 0; i < ls.length; i++) {
+          const rawKey = ls.key(i);
+          if (!rawKey || !rawKey.startsWith('dmx:')) continue;
+          const k = rawKey.slice(4);
+          try {
+            const v = ls.getItem(rawKey);
+            if (v != null) out[k] = JSON.parse(v);
+          } catch (_) { /* ignore */ }
+        }
+        return out;
+      }
+      if (!checkContext()) return {};
+      try {
+        return (await chromeRef.storage.local.get(null)) || {};
+      } catch (err) {
+        if (isInvalidatedError(err)) notifyInvalidated();
+        return {};
+      }
+    }
+
+    async function getByPrefix(prefix) {
+      const all = await getLocalAll();
+      const out = {};
+      for (const [k, v] of Object.entries(all)) {
+        if (k.startsWith(prefix)) out[k] = v;
+      }
+      return out;
+    }
+
+    async function remove(keys) {
+      const list = Array.isArray(keys) ? keys : [keys];
+      if (!list.length) return;
+      if (!hasChromeStorage()) {
+        for (const k of list) {
+          try { if (ls) ls.removeItem('dmx:' + k); } catch (_) { /* ignore */ }
+        }
+        return;
+      }
+      if (!checkContext()) return;
+      const localKeys = [];
+      const syncKeys = [];
+      for (const k of list) {
+        if (areaOf(k) === 'sync') {
+          syncKeys.push(k);
+          delete pendingSync[k];
+          delete failedSync[k];
+        } else {
+          localKeys.push(k);
+        }
+      }
+      const ops = [];
+      if (localKeys.length) {
+        ops.push(chromeRef.storage.local.remove(localKeys).catch((err) => {
+          if (isInvalidatedError(err)) notifyInvalidated();
+        }));
+      }
+      if (syncKeys.length) {
+        ops.push(chromeRef.storage.sync.remove(syncKeys).catch((err) => {
+          if (isInvalidatedError(err)) notifyInvalidated();
+        }));
+      }
+      await Promise.all(ops);
+    }
+
+    return { get, set, remove, getLocalAll, getByPrefix, flush, migrate, onInvalidated, areaOf };
   }
 
   const defaultStore = createStore();
