@@ -3,6 +3,10 @@
 Mọi thay đổi đáng chú ý của extension được ghi ở đây.
 Định dạng theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 
+## [0.19.0] - 2026-12-21
+### Added
+- Tab **Sao lưu** (`#data`) trong Sổ tay: xuất chọn lọc (Cài đặt, Sổ câu sai, Mốc video, Thống kê) ra JSON và nhập gộp an toàn (kiểm tra schema/kiểu dữ liệu, bỏ qua khóa sai kiểu kèm báo cáo, nhập lặp không trùng dữ liệu).
+
 ## [0.18.0] - 2026-12-21
 ### Added
 - Câu sắp xếp: gắn số `1–9` lên các mảnh còn trong kho; nhấn `1–9` chọn mảnh, `Backspace` trả mảnh vừa xếp về kho, `Enter` kiểm tra / làm tiếp; khóa phím sau khi chấm và tắt khi tắt "Phím tắt trắc nghiệm".

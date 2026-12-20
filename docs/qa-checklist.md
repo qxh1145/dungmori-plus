@@ -70,3 +70,4 @@
 | 47 | Pomodoro (`Shift + Z`) & đồng bộ đa tab | `Shift + Z` hiện chip đếm lùi giữ qua reload; bấm chip tạm dừng/tiếp tục; 2 tab chỉ 1 tab báo hết giờ; tab ẩn thêm `⏰ `; video tự dừng khi hết học và không tự phát lại sau nghỉ | Trang thật |
 | 48 | Pomodoro gắn tập trung & overlay nghỉ | Bật `pomoWithFocus`: `Z` vào focus tự bắt đầu phiên, thoát focus không dừng phiên; Esc chỉ đóng overlay nghỉ; chip không che nút kiểm tra hay popup giải thích | Trang thật / Fixture |
 | 49 | Câu sắp xếp (`1–9`, `⌫`, `Enter`) | Hiện số `1–n` trên mảnh còn trong kho; `3` chọn mảnh 3 và đánh số lại; `Backspace` trả mảnh cuối; `Enter` chấm và sang câu kế; chấm xong khóa phím; đọc rõ ở 3 bộ màu tối | Fixture exercise / Trang thật |
+| 50 | Xuất / nhập sao lưu (`#data`) | Bỏ chọn Thống kê thì JSON không có `stats`; nhập 2 lần không trùng câu sai/mốc/thống kê; file sai kiểu (`"theme": 5`) bỏ qua khóa lỗi và liệt kê rõ; file không phải JSON báo `"File không hợp lệ"` | Sổ tay |

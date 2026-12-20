@@ -363,6 +363,134 @@
     }
   }
 
+  // Tab Sao lưu (DMX-22)
+  const backup = globalThis.DMX.backup;
+  const DEFAULTS = globalThis.DMX.DEFAULTS;
+  let pendingImport = null;
+
+  async function collectCurrentData() {
+    const [settings, nbRaw, bmRaw, statsGot] = await Promise.all([
+      store.get(Object.keys(DEFAULTS)),
+      store.getByPrefix('nb:'),
+      store.getByPrefix('bm:'),
+      store.get(['stats']),
+    ]);
+    const notebook = {};
+    for (const [k, v] of Object.entries(nbRaw)) {
+      if (v && typeof v === 'object') notebook[v.id || k.slice(3)] = v;
+    }
+    const bookmarks = {};
+    for (const [k, v] of Object.entries(bmRaw)) {
+      if (Array.isArray(v)) bookmarks[k.slice(3)] = v;
+    }
+    return {
+      settings,
+      notebook,
+      bookmarks,
+      stats: (statsGot && statsGot.stats) || { v: 1, days: {} },
+    };
+  }
+
+  const expBtn = document.getElementById('exp-btn');
+  if (expBtn && backup) {
+    expBtn.addEventListener('click', async () => {
+      const cur = await collectCurrentData();
+      const parts = {};
+      if (document.getElementById('exp-settings').checked) parts.settings = cur.settings;
+      if (document.getElementById('exp-notebook').checked) parts.notebook = cur.notebook;
+      if (document.getElementById('exp-bookmarks').checked) parts.bookmarks = cur.bookmarks;
+      if (document.getElementById('exp-stats').checked) parts.stats = cur.stats;
+      const version = (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getManifest)
+        ? chrome.runtime.getManifest().version
+        : '';
+      const doc = backup.build(parts, { version });
+      downloadFile(`dungmori-plus-backup-${todayCompact()}.json`, JSON.stringify(doc, null, 2), 'application/json;charset=utf-8');
+    });
+  }
+
+  const impFile = document.getElementById('imp-file');
+  const impMsg = document.getElementById('imp-msg');
+  const impPreview = document.getElementById('imp-preview');
+  const impSummary = document.getElementById('imp-summary');
+  const impConfirm = document.getElementById('imp-confirm');
+  const impCancel = document.getElementById('imp-cancel');
+
+  function clearImport() {
+    pendingImport = null;
+    if (impPreview) impPreview.hidden = true;
+    if (impFile) impFile.value = '';
+  }
+
+  if (impFile && backup) {
+    impFile.addEventListener('change', async () => {
+      const file = impFile.files && impFile.files[0];
+      if (!file) return;
+      impPreview.hidden = true;
+      pendingImport = null;
+      let parsed;
+      try {
+        parsed = JSON.parse(await file.text());
+      } catch (_) {
+        impMsg.textContent = 'File không hợp lệ';
+        return;
+      }
+      const errors = backup.validate(parsed);
+      if (errors.length) {
+        impMsg.textContent = errors.join(' ');
+        return;
+      }
+      const cur = await collectCurrentData();
+      const result = backup.merge(cur, parsed, { settings: true, notebook: true, bookmarks: true, stats: true }, DEFAULTS);
+      pendingImport = result;
+      const s = result.summary;
+      const lines = [
+        `Cài đặt: ${s.settingsCount} khóa`,
+        `Câu sai: ${s.notebook.total} (${s.notebook.added} mới)`,
+        `Mốc video: ${s.bookmarks.total} (${s.bookmarks.added} mới)`,
+        `Thống kê: ${s.stats.days} ngày`,
+      ];
+      impSummary.replaceChildren(el('div', { text: lines.join(' · ') }));
+      if (s.ignoredSettings.length) {
+        impSummary.append(el('div', {
+          class: 'muted',
+          text: `Bỏ qua khóa không hợp lệ / sai kiểu: ${s.ignoredSettings.join(', ')}`,
+        }));
+      }
+      impMsg.textContent = '';
+      impPreview.hidden = false;
+    });
+  }
+
+  if (impConfirm) {
+    impConfirm.addEventListener('click', async () => {
+      if (!pendingImport) return;
+      const d = pendingImport.data;
+      const patch = {};
+      if (d.settings) Object.assign(patch, d.settings);
+      if (d.notebook) {
+        for (const [id, entry] of Object.entries(d.notebook)) patch['nb:' + id] = entry;
+      }
+      if (d.bookmarks) {
+        for (const [lk, arr] of Object.entries(d.bookmarks)) {
+          if (arr.length) patch['bm:' + lk] = arr;
+        }
+      }
+      if (d.stats) patch.stats = d.stats;
+      await store.set(patch);
+      await store.flush();
+      clearImport();
+      impMsg.textContent = 'Đã nhập dữ liệu thành công.';
+      await Promise.all([loadNotebook(), renderBookmarks(), renderStats()]);
+    });
+  }
+
+  if (impCancel) {
+    impCancel.addEventListener('click', () => {
+      clearImport();
+      impMsg.textContent = 'Đã hủy nhập.';
+    });
+  }
+
   window.addEventListener('hashchange', syncTabs);
   syncTabs();
   loadNotebook();

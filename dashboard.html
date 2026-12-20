@@ -18,6 +18,7 @@
       <a href="#notebook" data-tab="notebook" role="tab">Câu sai</a>
       <a href="#bookmarks" data-tab="bookmarks" role="tab">Mốc video</a>
       <a href="#stats" data-tab="stats" role="tab">Thống kê</a>
+      <a href="#data" data-tab="data" role="tab">Sao lưu</a>
     </nav>
   </header>
 
@@ -49,6 +50,32 @@
         <div id="stats-chart" class="bar-chart"></div>
       </div>
     </section>
+
+    <section id="tab-data" class="db-panel" hidden>
+      <div class="card">
+        <div class="card-q">Xuất dữ liệu &amp; cài đặt</div>
+        <div class="check-list">
+          <label><input type="checkbox" id="exp-settings" checked> Cài đặt</label>
+          <label><input type="checkbox" id="exp-notebook" checked> Sổ câu sai</label>
+          <label><input type="checkbox" id="exp-bookmarks" checked> Mốc video</label>
+          <label><input type="checkbox" id="exp-stats" checked> Thống kê</label>
+        </div>
+        <button id="exp-btn" type="button" class="btn-primary">Xuất JSON</button>
+      </div>
+      <div class="card">
+        <div class="card-q">Nhập từ file sao lưu</div>
+        <p class="muted">Dữ liệu được gộp an toàn (không mất dữ liệu hiện có, nhập lại nhiều lần không bị trùng).</p>
+        <input id="imp-file" type="file" accept=".json,application/json">
+        <div id="imp-msg" class="muted" style="margin-top:10px"></div>
+        <div id="imp-preview" class="imp-preview" hidden>
+          <div id="imp-summary"></div>
+          <div class="card-actions" style="margin-top:10px">
+            <button id="imp-confirm" type="button" class="btn-primary">Nhập</button>
+            <button id="imp-cancel" type="button">Hủy</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <div id="undo-bar" class="undo-bar" hidden>
@@ -60,6 +87,7 @@
   <script src="shared/store.js"></script>
   <script src="lib/loop-state.js"></script>
   <script src="lib/stats.js"></script>
+  <script src="lib/backup.js"></script>
   <script src="lib/ruby.js"></script>
   <script src="lib/csv.js"></script>
   <script src="dashboard.js"></script>
