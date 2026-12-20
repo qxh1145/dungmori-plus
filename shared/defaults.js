@@ -1,7 +1,11 @@
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
-  else (root.DMX = root.DMX || {}).DEFAULTS = api.DEFAULTS;
+  else {
+    const DMX = (root.DMX = root.DMX || {});
+    DMX.DEFAULTS = api.DEFAULTS;
+    DMX.AREA = api.AREA;
+  }
 })(globalThis, function () {
   'use strict';
 
@@ -20,5 +24,20 @@
     videoSize: {}, // bucket -> {w, h?}
   });
 
-  return { DEFAULTS };
+  const AREA = Object.freeze({
+    quizKeys: 'sync',
+    videoKeys: 'sync',
+    hints: 'sync',
+    tocDock: 'sync',
+    theme: 'sync',
+    palette: 'sync',
+    rate: 'sync',
+    chapterLayout: 'sync',
+    theater: 'local',
+    tocMode: 'local',
+    tocWidth: 'local',
+    videoSize: 'local',
+  });
+
+  return { DEFAULTS, AREA };
 });

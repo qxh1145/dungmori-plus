@@ -1,4 +1,4 @@
-# Dungmori Study Plus (v0.2.4)
+# Dungmori Study Plus (v0.3.0)
 
 Extension Chrome giúp học trên trang bài học của Dungmori nhanh hơn. Nó chỉ thay đổi giao diện phía trình duyệt, không đụng tới tài khoản hay dữ liệu của Dungmori.
 
@@ -25,7 +25,7 @@ Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ c�
     - *Sepia đêm*: nâu ấm, ít ánh sáng xanh, dễ chịu khi học buổi tối.
 
   Cả 3 bộ theo cùng nguyên tắc: nền không đen tuyệt đối và chữ không trắng tuyệt đối; màu trung tính được nhuộm cùng sắc độ với bộ màu; phân tầng bằng độ sáng (nền < thẻ < thẻ nổi < đường kẻ); tỉ lệ 60-30-10 với màu nhấn xanh lá; tương phản đạt WCAG (chữ chính ≥ 12:1, chữ phụ ≥ 7:1, chữ mờ ≥ 4.5:1).
-- **Popup cài đặt:** bấm biểu tượng extension để bật/tắt từng nhóm tính năng hoặc đặt lại kích thước.
+- **Popup cài đặt:** bấm biểu tượng extension để bật/tắt từng nhóm tính năng hoặc đặt lại kích thước. Cài đặt chung (giao diện, phím tắt, tốc độ…) được đồng bộ qua `chrome.storage.sync`; kích thước màn hình (`theater`, mục lục, video) lưu riêng theo từng máy.
 
 ## Phím tắt
 

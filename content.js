@@ -34,27 +34,10 @@
   // Settings / storage
   // ---------------------------------------------------------------------------
   const DEFAULTS = globalThis.DMX.DEFAULTS;
+  const AREA = globalThis.DMX.AREA;
   const KEYS = Object.keys(DEFAULTS);
   const hasChrome = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
-  const store = {
-    async get(keys) {
-      if (hasChrome) return chrome.storage.local.get(keys);
-      const out = {};
-      for (const k of keys) {
-        try {
-          const v = localStorage.getItem('dmx:' + k);
-          if (v != null) out[k] = JSON.parse(v);
-        } catch (_) { /* ignore */ }
-      }
-      return out;
-    },
-    set(obj) {
-      if (hasChrome) return chrome.storage.local.set(obj).catch(() => {});
-      for (const [k, v] of Object.entries(obj)) {
-        try { localStorage.setItem('dmx:' + k, JSON.stringify(v)); } catch (_) { /* ignore */ }
-      }
-    },
-  };
+  const store = globalThis.DMX.store;
   let S = structuredClone(DEFAULTS);
   const save = (obj) => store.set(obj);
 
@@ -811,6 +794,9 @@
   }
 
   async function init() {
+    store.onInvalidated(() => toast('Extension vừa cập nhật — tải lại trang để tiếp tục'));
+    window.addEventListener('pagehide', () => { store.flush(); });
+    await store.migrate();
     const saved = await store.get(KEYS);
     S = Object.assign(structuredClone(DEFAULTS), saved);
     apply();
@@ -828,10 +814,13 @@
     new MutationObserver(scheduleEnsure).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled', 'style'] });
     if (hasChrome && chrome.storage.onChanged) {
       chrome.storage.onChanged.addListener((changes, area) => {
-        if (area !== 'local') return;
+        if (area !== 'local' && area !== 'sync') return;
         let touched = false;
         for (const [k, { newValue }] of Object.entries(changes)) {
-          if (k in DEFAULTS) { S[k] = newValue === undefined ? structuredClone(DEFAULTS[k]) : newValue; touched = true; }
+          if (k in DEFAULTS && (AREA[k] || 'local') === area) {
+            S[k] = newValue === undefined ? structuredClone(DEFAULTS[k]) : newValue;
+            touched = true;
+          }
         }
         if (touched) { state.chapterSig = ''; apply(); }
       });

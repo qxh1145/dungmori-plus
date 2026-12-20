@@ -1,14 +1,16 @@
 const DEFAULTS = globalThis.DMX.DEFAULTS;
+const store = globalThis.DMX.store;
 
 (async () => {
-  const saved = await chrome.storage.local.get(Object.keys(DEFAULTS));
+  await store.migrate();
+  const saved = await store.get(Object.keys(DEFAULTS));
   const s = { ...DEFAULTS, ...saved };
   for (const el of document.querySelectorAll('[data-key]')) {
     const key = el.dataset.key;
     if (el.type === 'checkbox') el.checked = !!s[key];
     else el.value = s[key];
     el.addEventListener('change', () => {
-      chrome.storage.local.set({ [key]: el.type === 'checkbox' ? el.checked : el.value });
+      store.set({ [key]: el.type === 'checkbox' ? el.checked : el.value });
     });
   }
   for (const r of document.querySelectorAll('input[name="palette"]')) {
@@ -19,13 +21,18 @@ const DEFAULTS = globalThis.DMX.DEFAULTS;
       // Chọn bộ màu tối thì bật luôn giao diện tối nếu đang ở giao diện sáng
       const themeSel = document.querySelector('[data-key="theme"]');
       if (themeSel.value === 'light') { themeSel.value = 'dark'; patch.theme = 'dark'; }
-      chrome.storage.local.set(patch);
+      store.set(patch);
     });
   }
   const msg = document.getElementById('msg');
   document.getElementById('reset').addEventListener('click', async () => {
-    await chrome.storage.local.set({ videoSize: {}, tocWidth: {}, tocMode: {} });
+    await store.set({ videoSize: {}, tocWidth: {}, tocMode: {} });
     msg.textContent = 'Đã đặt lại';
     setTimeout(() => (msg.textContent = ''), 1500);
+  });
+  // Đảm bảo không mất thao tác đang debounce khi đóng popup
+  window.addEventListener('pagehide', () => { store.flush(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') store.flush();
   });
 })();

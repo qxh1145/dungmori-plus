@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { DEFAULTS } = require('../shared/defaults.js');
+const { DEFAULTS, AREA } = require('../shared/defaults.js');
 
 test('DEFAULTS is frozen and contains the 12 core settings', () => {
   assert.equal(Object.isFrozen(DEFAULTS), true);
@@ -30,4 +30,19 @@ test('DEFAULTS is frozen and contains the 12 core settings', () => {
   assert.deepEqual(DEFAULTS.tocMode, {});
   assert.deepEqual(DEFAULTS.tocWidth, {});
   assert.deepEqual(DEFAULTS.videoSize, {});
+});
+
+test('AREA maps every DEFAULTS key to sync or local', () => {
+  assert.equal(Object.isFrozen(AREA), true);
+  assert.deepEqual(Object.keys(AREA).sort(), Object.keys(DEFAULTS).sort());
+  for (const [k, area] of Object.entries(AREA)) {
+    assert.ok(area === 'sync' || area === 'local', `Invalid area for ${k}: ${area}`);
+  }
+  assert.equal(AREA.theater, 'local');
+  assert.equal(AREA.tocMode, 'local');
+  assert.equal(AREA.tocWidth, 'local');
+  assert.equal(AREA.videoSize, 'local');
+  assert.equal(AREA.theme, 'sync');
+  assert.equal(AREA.palette, 'sync');
+  assert.equal(AREA.rate, 'sync');
 });
