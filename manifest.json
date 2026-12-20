@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Dungmori Study Plus",
   "short_name": "DM Plus",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Học Dungmori nhanh hơn: phím tắt trắc nghiệm & video, theater mode, kéo giãn video, mục lục gắn cột, chế độ tập trung, dark mode.",
   "icons": {
     "16": "icons/icon16.png",
@@ -29,10 +29,12 @@
         "shared/defaults.js",
         "shared/store.js",
         "lib/loop-state.js",
+        "lib/lookup.js",
         "features/video-extra.js",
         "features/lesson-nav.js",
         "features/furigana.js",
         "features/ab-loop.js",
+        "features/lookup.js",
         "content.js"
       ],
       "css": ["content.css"],

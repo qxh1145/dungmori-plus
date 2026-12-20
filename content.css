@@ -359,6 +359,37 @@ html.dmx-nofuri #application ruby:hover rt { visibility: visible; }
   opacity: 0.35;
 }
 
+/* ---------- Bong bóng tra từ nhanh (DMX-13) ---------- */
+.dmx-lookup {
+  position: fixed;
+  z-index: 2147482500;
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--dmx-surface);
+  color: var(--dmx-text);
+  border: 1px solid var(--dmx-line);
+  box-shadow: var(--dmx-shadow);
+  font: 600 12.5px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.dmx-lookup-btn {
+  border: 1px solid var(--dmx-line);
+  background: var(--dmx-surface-2);
+  color: var(--dmx-text);
+  border-radius: 7px;
+  padding: 5px 10px;
+  cursor: pointer;
+  font: inherit;
+}
+.dmx-lookup-btn:hover { border-color: var(--dmx-accent); }
+.dmx-lookup-btn.is-primary {
+  background: var(--dmx-accent);
+  border-color: var(--dmx-accent);
+  color: #062414;
+}
+html.dmx-dark .dmx-lookup-btn.is-primary { color: var(--d-on-accent); }
+
 /* ---------- Dark mode: ánh xạ màu của trang sang bộ màu tối ----------
  * Trang dùng màu hex viết cứng trong class Tailwind, nên ánh xạ theo từng nhóm class.
  */

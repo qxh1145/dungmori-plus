@@ -20,6 +20,8 @@
     rate: 1,
     rateStep: 0.25,
     loopGap: 0,
+    dictEnabled: true,
+    dictProvider: 'mazii',
     theater: false,
     chapterLayout: 'vertical', // vertical | horizontal
     tocMode: {}, // bucket -> expanded | rail | hidden
@@ -38,6 +40,8 @@
     rate: 'sync',
     rateStep: 'sync',
     loopGap: 'sync',
+    dictEnabled: 'sync',
+    dictProvider: 'sync',
     chapterLayout: 'sync',
     theater: 'local',
     tocMode: 'local',

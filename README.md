@@ -1,4 +1,4 @@
-# Dungmori Study Plus (v0.9.0)
+# Dungmori Study Plus (v0.10.0)
 
 Extension Chrome giúp học trên trang bài học của Dungmori nhanh hơn. Nó chỉ thay đổi giao diện phía trình duyệt, không đụng tới tài khoản hay dữ liệu của Dungmori.
 
@@ -21,6 +21,7 @@ Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ c�
 - **Chế độ tập trung (Z):** ẩn header và mục lục.
 - **Chuyển bài nhanh (N / Shift + N):** sang bài tiếp hoặc bài trước ngay trong chương hiện tại, kể cả khi mục lục đang thu gọn hoặc ẩn.
 - **Ẩn/hiện furigana (Shift + F):** ẩn toàn bộ `<rt>` mà không làm xê dịch dòng chữ; rê chuột lên từng từ để xem cách đọc. Có công tắc đồng bộ trong popup (nhóm Học tập).
+- **Tra từ nhanh (Mazii / Jisho):** bôi đen chữ tiếng Nhật (1–30 ký tự, tự bỏ furigana `<rt>`/`<rp>`) để hiện bong bóng tra từ. Dữ liệu chỉ được mở sang Mazii/Jisho khi bạn bấm nút.
 - **Dark mode (Shift + D) với 3 bộ màu (Shift + P hoặc chọn trong popup):**
     - *Rừng đêm* (mặc định): xanh rêu ngả teal, cùng họ màu với thương hiệu Dungmori.
     - *Than chì*: xám lạnh trung tính, màu nhấn xanh lá nổi bật nhất.

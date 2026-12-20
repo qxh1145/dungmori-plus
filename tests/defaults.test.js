@@ -2,10 +2,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { DEFAULTS, AREA } = require('../shared/defaults.js');
 
-test('DEFAULTS is frozen and contains the 15 core settings', () => {
+test('DEFAULTS is frozen and contains the 17 core settings', () => {
   assert.equal(Object.isFrozen(DEFAULTS), true);
   assert.deepEqual(Object.keys(DEFAULTS).sort(), [
     'chapterLayout',
+    'dictEnabled',
+    'dictProvider',
     'furiganaHidden',
     'hints',
     'loopGap',
@@ -31,6 +33,8 @@ test('DEFAULTS is frozen and contains the 15 core settings', () => {
   assert.equal(DEFAULTS.rate, 1);
   assert.equal(DEFAULTS.rateStep, 0.25);
   assert.equal(DEFAULTS.loopGap, 0);
+  assert.equal(DEFAULTS.dictEnabled, true);
+  assert.equal(DEFAULTS.dictProvider, 'mazii');
   assert.equal(DEFAULTS.theater, false);
   assert.equal(DEFAULTS.chapterLayout, 'vertical');
   assert.deepEqual(DEFAULTS.tocMode, {});
@@ -54,4 +58,6 @@ test('AREA maps every DEFAULTS key to sync or local', () => {
   assert.equal(AREA.rateStep, 'sync');
   assert.equal(AREA.furiganaHidden, 'sync');
   assert.equal(AREA.loopGap, 'sync');
+  assert.equal(AREA.dictEnabled, 'sync');
+  assert.equal(AREA.dictProvider, 'sync');
 });
