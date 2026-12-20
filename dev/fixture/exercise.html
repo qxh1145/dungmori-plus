@@ -133,6 +133,7 @@
             </div>
 
             <button id="checkButton" disabled="disabled" class="text-[#B3B3B3] bg-[#D9D9D9]">KIỂM TRA</button>
+            <button id="explainButton" type="button" class="hidden" style="display:block;margin:8px auto;padding:8px 18px;border-radius:999px;border:1px solid #d0d3da;background:#fff;cursor:pointer">Giải thích</button>
             <p id="fixtureDone" hidden style="text-align:center;font-weight:700;color:#1a7f2b">Hoàn thành 4 câu mẫu!</p>
           </div>
         </div>
@@ -158,7 +159,14 @@
       </div>
     </aside>
 
-    <div id="explanationPopup" class="hidden"></div>
+    <div id="popupOverlay" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:60"></div>
+    <div id="explanationPopup" class="hidden" style="position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e3e5ec;padding:18px 24px;z-index:61">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong id="textResultExplanationPopup">Giải thích câu hỏi mẫu</strong>
+        <button id="closeExplanationPopup" type="button" aria-label="Đóng" style="cursor:pointer">×</button>
+      </div>
+      <div id="content_explain">Nội dung giải thích giữ chỗ cho câu hiện tại.</div>
+    </div>
     <div id="modal-confirm-leave" class="modal fade hidden"></div>
   </div>
 

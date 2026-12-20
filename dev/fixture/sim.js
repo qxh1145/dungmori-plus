@@ -45,6 +45,8 @@
     }
     questionEl.dataset.graded = '1';
     setCheckButton(false, 'LÀM TIẾP');
+    const expBtn = q('#explainButton');
+    if (expBtn) expBtn.classList.remove('hidden');
   }
 
   function gradeFillIn(questionEl) {
@@ -62,6 +64,8 @@
     }
     questionEl.dataset.graded = '1';
     setCheckButton(false, 'LÀM TIẾP');
+    const expBtn = q('#explainButton');
+    if (expBtn) expBtn.classList.remove('hidden');
   }
 
   function gradeJumble(questionEl) {
@@ -77,9 +81,21 @@
     });
     questionEl.dataset.graded = '1';
     setCheckButton(false, 'LÀM TIẾP');
+    const expBtn = q('#explainButton');
+    if (expBtn) expBtn.classList.remove('hidden');
+  }
+
+  function closeExplain() {
+    const ov = q('#popupOverlay');
+    const pop = q('#explanationPopup');
+    if (ov) ov.classList.add('hidden');
+    if (pop) pop.classList.add('hidden');
   }
 
   function nextQuestion() {
+    closeExplain();
+    const expBtn = q('#explainButton');
+    if (expBtn) expBtn.classList.add('hidden');
     const ex = q('#tabExercise');
     const qs = ex ? qa('.wrap-question', ex) : [];
     const curIdx = qs.findIndex((el) => !el.classList.contains('hidden'));
@@ -183,7 +199,21 @@
       return;
     }
 
-    // 6. Chuyển tab giả lập (nếu có)
+    // 6. Nút Giải thích & đóng popup giải thích
+    if (e.target.closest('#explainButton')) {
+      const ov = q('#popupOverlay');
+      const pop = q('#explanationPopup');
+      const show = pop && pop.classList.contains('hidden');
+      if (ov) ov.classList.toggle('hidden', !show);
+      if (pop) pop.classList.toggle('hidden', !show);
+      return;
+    }
+    if (e.target.closest('#popupOverlay') || e.target.closest('#closeExplanationPopup')) {
+      closeExplain();
+      return;
+    }
+
+    // 7. Chuyển tab giả lập (nếu có)
     const tabBtn = e.target.closest('[data-fixture-tab]');
     if (tabBtn) {
       const target = tabBtn.dataset.fixtureTab;

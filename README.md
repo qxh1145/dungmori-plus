@@ -1,4 +1,4 @@
-# Dungmori Study Plus (v0.20.0)
+# Dungmori Study Plus (v0.21.0)
 
 Extension Chrome giúp học trên trang bài học của Dungmori nhanh hơn. Nó chỉ thay đổi giao diện phía trình duyệt, không đụng tới tài khoản hay dữ liệu của Dungmori.
 
@@ -13,7 +13,7 @@ Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ c�
 
 ## Tính năng
 
-- **Trắc nghiệm bằng bàn phím:** phím 1–4 (tới 9) chọn đáp án, trang chấm ngay; Enter để LÀM TIẾP; phím `R` nghe lại audio câu hỏi (nếu câu có `<audio>` hoặc nút phát SVG `toggleMp3`). Câu điền từ tự focus ô trống đầu tiên và dùng `Enter` để sang ô kế → kiểm tra → làm tiếp (tôn trọng bộ gõ IME). Câu sắp xếp tự gắn số `1–9` lên mảnh còn lại (`1–9` chọn mảnh, `Backspace` bỏ mảnh vừa xếp, `Enter` kiểm tra/làm tiếp). Sau khi đã chấm, phím số bị khóa để không chọn nhầm.
+- **Trắc nghiệm bằng bàn phím:** phím 1–4 (tới 9) chọn đáp án, trang chấm ngay; Enter để LÀM TIẾP; phím `R` nghe lại audio câu hỏi (nếu câu có `<audio>` hoặc nút phát SVG `toggleMp3`); phím `?` bật/tắt giải thích của câu hiện tại (các tab khác `?` vẫn mở bảng phím tắt). Câu điền từ tự focus ô trống đầu tiên và dùng `Enter` để sang ô kế → kiểm tra → làm tiếp (tôn trọng bộ gõ IME). Câu sắp xếp tự gắn số `1–9` lên mảnh còn lại (`1–9` chọn mảnh, `Backspace` bỏ mảnh vừa xếp, `Enter` kiểm tra/làm tiếp). Sau khi đã chấm, phím số bị khóa để không chọn nhầm.
 - **Video:** luôn đúng tỉ lệ 16:9 (không còn viền đen). Có phím tắt kiểu YouTube, tua nhanh theo % (`0–9`), Picture-in-Picture (`I`), lặp A–B cho shadowing (`A`, tùy chọn nghỉ 0–5 giây trong popup), đánh dấu mốc kèm ghi chú (`Shift + B`, xem lại ở tab Mốc video trong Sổ tay), chọn tốc độ phát ngay trong popup (tùy chọn bước `0,1x` hoặc `0,25x`) và nhớ tốc độ cho các bài sau.
 - **Theater mode (T hoặc nút trên thanh video):** video giãn hết chiều ngang, không cần full screen. Cuộn xuống có khối **Bài trong chương** với nút đổi danh sách dọc ↔ hàng ngang.
 - **Kéo giãn video:** rê chuột vào video, kéo tay nắm ở góc dưới phải (giữ Shift để kéo tự do). Double-click tay nắm để về mặc định.
@@ -65,7 +65,7 @@ Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ c�
 | Shift + Z | Bật / tắt Pomodoro | Mọi nơi |
 | Shift + D | Sáng / tối / theo hệ thống | Mọi nơi |
 | Shift + P | Đổi bộ màu tối | Mọi nơi |
-| ? | Bảng phím tắt | Mọi nơi |
+| ? | Bảng phím tắt (tab Bài tập: bật / tắt giải thích câu hiện tại) | Mọi nơi |
 | Esc | Đóng bảng / thoát tập trung | Mọi nơi |
 
 Phím tắt tự tắt khi bạn đang gõ trong ô nhập, và không đụng tới tổ hợp Ctrl / Cmd / Alt.

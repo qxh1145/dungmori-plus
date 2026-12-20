@@ -22,6 +22,10 @@
     orderChip: '.sentence-jumble-item[data-uuid]',
     orderSlot: '.wrapper-user-result .sentence-jumble-item-result[data-uuid]',
     checkButton: '#checkButton',
+    explainPopup: '#explanationPopup',
+    explainOverlay: '#popupOverlay',
+    explainBtn: '[id*="explain" i]:not(#explanationPopup):not(#content_explain):not(#iconResultExplanationPopup):not(#textResultExplanationPopup):not(#btn-toggle-explanationPopup-full-screen), [class*="explain" i]:not(#explanationPopup):not(#content_explain), [data-action="explain"], [data-explain]',
+    explainClose: '#explanationPopup button[id*="close" i], #explanationPopup button[class*="close" i], #explanationPopup [aria-label*="đóng" i], #explanationPopup [aria-label*="close" i], #explanationPopup .btn-close',
     videoWrapper: '#video-wrapper',
     player: '#my-video',
     video: '#my-video_html5_api, #my-video video',
@@ -487,7 +491,7 @@
       ['Z', 'Chế độ tập trung'],
       ['Shift + D', 'Sáng / tối / theo hệ thống'],
       ['Shift + P', 'Đổi bộ màu tối: Rừng đêm / Than chì / Sepia'],
-      ['?', 'Bảng phím tắt này'],
+      ['?', 'Bảng phím tắt (tab Bài tập: xem giải thích)'],
       ['Esc', 'Đóng bảng / thoát tập trung'],
     ]],
   ];
@@ -709,7 +713,7 @@
         } catch (err) { warnOnce(f.id || 'feature', err); }
       }
       if (parts.length) {
-        parts.push('?: phím tắt');
+        if (!parts.some((p) => p.startsWith('?:'))) parts.push('?: phím tắt');
         txt = parts.join('  ·  ');
       }
     }
@@ -962,8 +966,6 @@
       else if (lower === 'z' && !e.shiftKey) { setFocus(!state.focus); done = true; }
       else if (e.shiftKey && lower === 'd' && !e.repeat) { cycleTheme(); done = true; }
       else if (e.shiftKey && lower === 'p' && !e.repeat) { cyclePalette(); done = true; }
-      else if (key === '?') { openHelp(); done = true; }
-      else if (key === 'Escape' && state.focus) { setFocus(false); done = true; }
     }
 
     // Feature mở rộng
@@ -976,6 +978,12 @@
           warnOnce(f.id || 'feature', err);
         }
       }
+    }
+
+    // Phím dự phòng toàn trang (cho phép feature ưu tiên xử lý ? và Esc theo ngữ cảnh)
+    if (!done) {
+      if (key === '?') { openHelp(); done = true; }
+      else if (key === 'Escape' && state.focus) { setFocus(false); done = true; }
     }
     if (done) stop(e);
   }

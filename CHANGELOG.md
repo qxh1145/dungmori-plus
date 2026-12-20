@@ -3,6 +3,13 @@
 Mọi thay đổi đáng chú ý của extension được ghi ở đây.
 Định dạng theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 
+## [0.21.0] - 2026-12-21
+### Added
+- Nhấn `?` ở tab Bài tập để bật/tắt giải thích của câu hỏi hiện tại (tự tìm nút "Giải thích" hoặc selector `SEL.explainBtn`); nhấn `Esc` khi popup giải thích đang mở sẽ đóng popup trước khi thoát chế độ tập trung.
+
+### Changed
+- Phím `?` hoạt động theo ngữ cảnh: ở tab Bài tập bật/tắt giải thích câu hỏi, ở các màn khác vẫn mở bảng phím tắt.
+
 ## [0.20.0] - 2026-12-21
 ### Added
 - Hỗ trợ trang thi thử (`.examApp` và `dungmori.com/test-online*`, không xin thêm quyền mới): chỉ bật phím `1–9` chọn đáp án (lọc bỏ nút nộp/xác nhận, `Enter` không nộp bài), dark mode, chế độ tập trung, bảng `?` và thống kê thời gian học.
