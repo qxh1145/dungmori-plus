@@ -390,6 +390,91 @@ html.dmx-nofuri #application ruby:hover rt { visibility: visible; }
 }
 html.dmx-dark .dmx-lookup-btn.is-primary { color: var(--d-on-accent); }
 
+/* ---------- Mốc video kèm ghi chú (DMX-18) ---------- */
+.vjs-progress-holder .dmx-bm-pin {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--dmx-ink);
+  z-index: 5;
+  pointer-events: auto;
+  cursor: pointer;
+}
+html.dmx-dark .vjs-progress-holder .dmx-bm-pin { background: var(--d-brand); }
+.dmx-bm-editor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 10px auto 0;
+  padding: 10px 12px;
+  max-width: var(--dmx-col);
+  border-radius: 12px;
+  background: var(--dmx-surface);
+  border: 1px solid var(--dmx-accent);
+  color: var(--dmx-text);
+  box-shadow: var(--dmx-shadow);
+  font: 13px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.dmx-bm-label { font-weight: 600; color: var(--dmx-ink); }
+.dmx-bm-editor input {
+  flex: 1;
+  min-width: 180px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--dmx-line);
+  background: var(--dmx-surface-2);
+  color: var(--dmx-text);
+  font: inherit;
+}
+.dmx-bm-list {
+  margin: 12px auto 0;
+  padding: 10px 14px;
+  max-width: var(--dmx-col);
+  border-radius: 14px;
+  background: var(--dmx-surface);
+  border: 1px solid var(--dmx-line);
+  color: var(--dmx-text);
+  font: 13.5px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.dmx-bm-list[hidden] { display: none !important; }
+.dmx-bm-head { font-weight: 700; font-size: 13px; color: var(--dmx-ink); margin-bottom: 6px; }
+.dmx-bm-item { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+.dmx-bm-jump {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  padding: 5px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+}
+.dmx-bm-jump:hover { background: var(--dmx-surface-2); }
+.dmx-bm-time {
+  font: 700 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--dmx-accent);
+  flex: none;
+}
+.dmx-bm-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dmx-bm-del {
+  border: 0;
+  background: transparent;
+  color: var(--dmx-muted);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.dmx-bm-del:hover { background: var(--dmx-surface-2); color: var(--dmx-text); }
+
 /* ---------- Dark mode: ánh xạ màu của trang sang bộ màu tối ----------
  * Trang dùng màu hex viết cứng trong class Tailwind, nên ánh xạ theo từng nhóm class.
  */

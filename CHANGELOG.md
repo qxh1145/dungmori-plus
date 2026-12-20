@@ -3,6 +3,11 @@
 Mọi thay đổi đáng chú ý của extension được ghi ở đây.
 Định dạng theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 
+## [0.15.0] - 2026-12-21
+### Added
+- Phím `Shift + B` đánh dấu mốc video kèm ghi chú (tạm dừng khi nhập, Enter lưu, Esc bỏ, phát tiếp như trước), hiện vạch mốc trên thanh tiến trình và danh sách **Mốc của bài này** dưới video.
+- Thêm tab **Mốc video** (`#bookmarks`) trong trang Sổ tay với liên kết nhảy thẳng tới đúng thời điểm (`#dmx-t=<giây>` rồi tự xóa hash mà không phá `history.state`).
+
 ## [0.14.0] - 2026-12-21
 ### Added
 - Trang **Sổ tay** (`dashboard.html#notebook`) mở từ nút **Mở Sổ tay** trong popup: lọc Chưa thuộc/Đã thuộc/Tất cả, tìm kiếm, nhóm theo bài, đánh dấu đã thuộc, xóa kèm hoàn tác 5 giây và hiển thị `<ruby>` an toàn (không dùng `innerHTML`).

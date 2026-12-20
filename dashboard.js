@@ -269,9 +269,63 @@
     downloadFile(`dungmori-cau-sai-${todayCompact()}.csv`, csv.toAnkiCsv(filtered), 'text/csv;charset=utf-8');
   });
 
+  async function renderBookmarks() {
+    const listEl = document.getElementById('bm-list');
+    const sumEl = document.getElementById('bm-summary');
+    if (!listEl || !sumEl) return;
+    const fmt = globalThis.DMX.loopState.fmt;
+    const raw = await store.getByPrefix('bm:');
+    listEl.replaceChildren();
+    let total = 0;
+    const groups = Object.entries(raw)
+      .filter(([, arr]) => Array.isArray(arr) && arr.length)
+      .map(([k, arr]) => {
+        total += arr.length;
+        return { key: k, lessonKey: k.slice(3), items: arr.slice().sort((a, b) => (a.t || 0) - (b.t || 0)) };
+      });
+    sumEl.textContent = `${total} mốc video trong ${groups.length} bài học`;
+    if (!groups.length) {
+      listEl.append(el('div', { class: 'empty', text: 'Chưa có mốc video nào. Nhấn Shift + B khi xem bài học để lưu mốc.' }));
+      return;
+    }
+    for (const g of groups) {
+      const sample = g.items[0] || {};
+      const title = sample.title || g.lessonKey;
+      const baseUrl = sample.url || ('https://dungmori.com' + g.lessonKey);
+      const block = el('div', { class: 'group-block' });
+      block.append(el('div', { class: 'group-head' },
+        el('a', { href: baseUrl, target: '_blank', rel: 'noopener', text: title }),
+        el('span', { class: 'muted', text: `${g.items.length} mốc` })));
+      for (let i = 0; i < g.items.length; i++) {
+        const bm = g.items[i];
+        const card = el('div', { class: 'card card-foot' },
+          el('a', {
+            href: `${baseUrl}#dmx-t=${bm.t}`,
+            target: '_blank',
+            rel: 'noopener',
+            text: `${fmt(bm.t)} · ${bm.note || '(không ghi chú)'}`,
+          }),
+          el('button', {
+            type: 'button',
+            class: 'btn-danger',
+            text: 'Xóa',
+            onclick: async () => {
+              const next = g.items.filter((_x, idx) => idx !== i);
+              if (next.length) await store.set({ [g.key]: next });
+              else await store.remove([g.key]);
+              renderBookmarks();
+            },
+          }));
+        block.append(card);
+      }
+      listEl.append(block);
+    }
+  }
+
   window.addEventListener('hashchange', syncTabs);
   syncTabs();
   loadNotebook();
+  renderBookmarks();
 
-  globalThis.DMX_DASHBOARD = { el, appendRuby, fmtDate, downloadFile, todayCompact, showUndo, loadNotebook };
+  globalThis.DMX_DASHBOARD = { el, appendRuby, fmtDate, downloadFile, todayCompact, showUndo, loadNotebook, renderBookmarks };
 })();

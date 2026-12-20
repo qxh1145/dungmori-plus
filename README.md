@@ -1,4 +1,4 @@
-# Dungmori Study Plus (v0.14.0)
+# Dungmori Study Plus (v0.15.0)
 
 Extension Chrome giúp học trên trang bài học của Dungmori nhanh hơn. Nó chỉ thay đổi giao diện phía trình duyệt, không đụng tới tài khoản hay dữ liệu của Dungmori.
 
@@ -14,7 +14,7 @@ Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ c�
 ## Tính năng
 
 - **Trắc nghiệm bằng bàn phím:** phím 1–4 (tới 9) chọn đáp án, trang chấm ngay; Enter để LÀM TIẾP; phím `R` nghe lại audio câu hỏi (nếu câu có `<audio>` hoặc nút phát SVG `toggleMp3`). Câu điền từ tự focus ô trống đầu tiên và dùng `Enter` để sang ô kế → kiểm tra → làm tiếp (tôn trọng bộ gõ IME). Sau khi đã chấm, phím số bị khóa để không chọn nhầm.
-- **Video:** luôn đúng tỉ lệ 16:9 (không còn viền đen). Có phím tắt kiểu YouTube, tua nhanh theo % (`0–9`), Picture-in-Picture (`I`), lặp A–B cho shadowing (`A`, tùy chọn nghỉ 0–5 giây trong popup), chọn tốc độ phát ngay trong popup (tùy chọn bước `0,1x` hoặc `0,25x`) và nhớ tốc độ cho các bài sau.
+- **Video:** luôn đúng tỉ lệ 16:9 (không còn viền đen). Có phím tắt kiểu YouTube, tua nhanh theo % (`0–9`), Picture-in-Picture (`I`), lặp A–B cho shadowing (`A`, tùy chọn nghỉ 0–5 giây trong popup), đánh dấu mốc kèm ghi chú (`Shift + B`, xem lại ở tab Mốc video trong Sổ tay), chọn tốc độ phát ngay trong popup (tùy chọn bước `0,1x` hoặc `0,25x`) và nhớ tốc độ cho các bài sau.
 - **Theater mode (T hoặc nút trên thanh video):** video giãn hết chiều ngang, không cần full screen. Cuộn xuống có khối **Bài trong chương** với nút đổi danh sách dọc ↔ hàng ngang.
 - **Kéo giãn video:** rê chuột vào video, kéo tay nắm ở góc dưới phải (giữ Shift để kéo tự do). Double-click tay nắm để về mặc định.
 - **Mục lục gắn cột:** không còn che nội dung. Có 3 trạng thái: mở rộng (kéo mép trái để đổi độ rộng), thu gọn thành thanh mỏng, ẩn. Nút "Ẩn" của trang sẽ thu mục lục về thanh mỏng.
@@ -46,6 +46,7 @@ Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ c�
 | 0 – 9 | Tua tới 0–90% video | Tab Bài học |
 | I | Picture-in-Picture | Tab Bài học |
 | A | Lặp A–B: đặt A → đặt B → tắt | Tab Bài học |
+| Shift + B | Đánh dấu mốc video kèm ghi chú | Tab Bài học |
 | ↑ / ↓ | Âm lượng | Khi trỏ chuột trên video |
 | Shift + < / > | Giảm / tăng tốc độ (bước chỉnh trong popup) | Tab Bài học |
 | M | Tắt / bật tiếng | Tab Bài học |
@@ -72,7 +73,7 @@ Phím tắt tự tắt khi bạn đang gõ trong ô nhập, và không đụng t
 ## Dữ liệu và quyền riêng tư
 
 - Cài đặt giao diện và phím tắt nhỏ được lưu qua `chrome.storage.sync` (đồng bộ theo tài khoản Chrome). Kích thước màn hình (`theater`, mục lục, video) lưu ở `chrome.storage.local`.
-- Dữ liệu học tập (sổ câu sai `nb:*`) chỉ lưu cục bộ trên máy trong `chrome.storage.local`, không gửi tới bất kỳ máy chủ nào (tính năng tra từ chỉ mở tab Mazii/Jisho khi bạn bấm nút).
+- Dữ liệu học tập (sổ câu sai `nb:*`, mốc video `bm:*`) chỉ lưu cục bộ trên máy trong `chrome.storage.local`, không gửi tới bất kỳ máy chủ nào (tính năng tra từ chỉ mở tab Mazii/Jisho khi bạn bấm nút).
 - Bạn có thể xóa từng mục trong trang Sổ tay, hoặc xóa toàn bộ dữ liệu bằng cách gỡ extension.
 
 ## Ghi chú kỹ thuật
