@@ -3,6 +3,10 @@
 Mọi thay đổi đáng chú ý của extension được ghi ở đây.
 Định dạng theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 
+## [0.12.0] - 2026-12-21
+### Added
+- Tự focus ô trống đầu tiên cho câu điền từ và bắt phím `Enter` ở pha capture (chống đụng hotkey gốc, bỏ qua IME) để chuyển ô kế → kiểm tra → làm tiếp.
+
 ## [0.11.0] - 2026-12-21
 ### Added
 - Phím `R` ở tab Bài tập để nghe lại audio câu hỏi (ưu tiên `<audio>`, dự phòng nút phát SVG của câu nghe); không ảnh hưởng video bài học.

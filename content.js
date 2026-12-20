@@ -17,6 +17,7 @@
     question: '.wrap-question',
     questionAudio: 'audio',
     questionAudioBtn: 'svg.cursor-pointer, .buttonAudio',
+    fillInput: '.missingWord',
     checkButton: '#checkButton',
     videoWrapper: '#video-wrapper',
     player: '#my-video',
