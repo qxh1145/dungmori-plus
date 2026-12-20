@@ -125,6 +125,23 @@ async function renderHealth() {
       }
     });
   }
+  const statsBox = document.getElementById('stats-box');
+  const statsText = document.getElementById('stats-text');
+  const statsFill = document.getElementById('stats-fill');
+  const statsLib = globalThis.DMX && globalThis.DMX.stats;
+  if (statsBox && statsText && statsFill && statsLib) {
+    store.get(['stats']).then((got) => {
+      const stData = (got && got.stats) || { v: 1, days: {} };
+      const today = statsLib.dayKey();
+      const todaySec = (stData.days && stData.days[today] && Number(stData.days[today].a)) || 0;
+      const goalMin = Math.max(1, Number(s.dailyGoal) || 30);
+      const mins = Math.round(todaySec / 60);
+      const strk = statsLib.streak(stData, today, goalMin);
+      statsText.textContent = `Hôm nay ${mins}/${goalMin} phút · Chuỗi ${strk} ngày`;
+      statsFill.style.width = `${Math.min(100, Math.round((mins / goalMin) * 100))}%`;
+      statsBox.hidden = false;
+    }).catch(() => {});
+  }
   const msg = document.getElementById('msg');
   document.getElementById('reset').addEventListener('click', async () => {
     await store.set({ videoSize: {}, tocWidth: {}, tocMode: {} });

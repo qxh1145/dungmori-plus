@@ -3,6 +3,11 @@
 Mọi thay đổi đáng chú ý của extension được ghi ở đây.
 Định dạng theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 
+## [0.16.0] - 2026-12-21
+### Added
+- Theo dõi thời gian học, thời gian xem video, số câu làm/sai và chuỗi ngày đạt mục tiêu; hiển thị thanh tiến độ hôm nay trong popup (nhóm Trạng thái) kèm cài đặt mục tiêu ngày (10–90 phút).
+- Thêm tab **Thống kê** (`#stats`) trong Sổ tay với biểu đồ cột 30 ngày gần nhất, tổng 7/30 ngày và chuỗi hiện tại/dài nhất.
+
 ## [0.15.0] - 2026-12-21
 ### Added
 - Phím `Shift + B` đánh dấu mốc video kèm ghi chú (tạm dừng khi nhập, Enter lưu, Esc bỏ, phát tiếp như trước), hiện vạch mốc trên thanh tiến trình và danh sách **Mốc của bài này** dưới video.

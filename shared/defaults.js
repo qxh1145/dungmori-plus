@@ -23,6 +23,8 @@
     dictEnabled: true,
     dictProvider: 'mazii',
     notebookEnabled: true,
+    statsEnabled: true,
+    dailyGoal: 30,
     theater: false,
     chapterLayout: 'vertical', // vertical | horizontal
     tocMode: {}, // bucket -> expanded | rail | hidden
@@ -44,6 +46,8 @@
     dictEnabled: 'sync',
     dictProvider: 'sync',
     notebookEnabled: 'sync',
+    statsEnabled: 'sync',
+    dailyGoal: 'sync',
     chapterLayout: 'sync',
     theater: 'local',
     tocMode: 'local',

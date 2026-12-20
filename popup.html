@@ -18,6 +18,10 @@
     <section class="group">
       <h2 class="group-title">Trạng thái</h2>
       <div id="status" class="status is-idle" role="status">Đang kiểm tra tab hiện tại…</div>
+      <div id="stats-box" class="stats-box" hidden>
+        <div id="stats-text" class="stats-text"></div>
+        <div class="stats-bar"><div id="stats-fill" class="stats-fill"></div></div>
+      </div>
     </section>
 
     <section class="group">
@@ -34,6 +38,18 @@
       <label class="row"><span>Lưu câu làm sai <small>Tự ghi lại câu sai để ôn</small></span><input type="checkbox" data-key="notebookEnabled"></label>
       <div class="row sub-row"><span>Sổ câu sai</span><strong id="nb-count">0 câu chưa thuộc</strong></div>
       <div class="row sub-row"><button id="open-dashboard" type="button">Mở Sổ tay</button></div>
+      <label class="row"><span>Theo dõi thời gian học <small>Tự ghi nhận thời gian &amp; chuỗi ngày</small></span><input type="checkbox" data-key="statsEnabled"></label>
+      <label class="row"><span>Mục tiêu mỗi ngày</span>
+        <select data-key="dailyGoal" data-type="number">
+          <option value="10">10 phút</option>
+          <option value="15">15 phút</option>
+          <option value="20">20 phút</option>
+          <option value="30">30 phút</option>
+          <option value="45">45 phút</option>
+          <option value="60">60 phút</option>
+          <option value="90">90 phút</option>
+        </select>
+      </label>
       <label class="row"><span>Hiện gợi ý phím <small>Dòng nhỏ ở góc dưới trái</small></span><input type="checkbox" data-key="hints"></label>
     </section>
 
@@ -103,6 +119,7 @@
   </footer>
   <script src="shared/defaults.js"></script>
   <script src="shared/store.js"></script>
+  <script src="lib/stats.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

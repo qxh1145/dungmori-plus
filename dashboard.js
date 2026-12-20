@@ -322,10 +322,52 @@
     }
   }
 
+  async function renderStats() {
+    const cardsEl = document.getElementById('stats-cards');
+    const chartEl = document.getElementById('stats-chart');
+    if (!cardsEl || !chartEl) return;
+    const statsLib = globalThis.DMX.stats;
+    const got = await store.get(['stats', 'dailyGoal']);
+    const stData = (got && got.stats) || { v: 1, days: {} };
+    const goalMin = Math.max(1, Number((got && got.dailyGoal) || 30));
+    const goalSec = goalMin * 60;
+    const today = statsLib.dayKey();
+    const days30 = statsLib.lastNDays(stData, today, 30);
+    const days7 = days30.slice(-7);
+    const weekMin = Math.round(days7.reduce((acc, d) => acc + d.a, 0) / 60);
+    const monthMin = Math.round(days30.reduce((acc, d) => acc + d.a, 0) / 60);
+    const totalQ = days30.reduce((acc, d) => acc + d.q, 0);
+    const totalW = days30.reduce((acc, d) => acc + d.w, 0);
+    const curStreak = statsLib.streak(stData, today, goalMin);
+    const maxStreak = statsLib.bestStreak(stData, goalMin);
+
+    cardsEl.replaceChildren(
+      el('div', { class: 'stat-card' }, el('div', { class: 'stat-val', text: `${weekMin} phút` }), el('div', { class: 'stat-lbl', text: '7 ngày gần nhất' })),
+      el('div', { class: 'stat-card' }, el('div', { class: 'stat-val', text: `${monthMin} phút` }), el('div', { class: 'stat-lbl', text: '30 ngày gần nhất' })),
+      el('div', { class: 'stat-card' }, el('div', { class: 'stat-val', text: `${curStreak} ngày` }), el('div', { class: 'stat-lbl', text: 'Chuỗi hiện tại' })),
+      el('div', { class: 'stat-card' }, el('div', { class: 'stat-val', text: `${maxStreak} ngày` }), el('div', { class: 'stat-lbl', text: 'Chuỗi dài nhất' })),
+      el('div', { class: 'stat-card' }, el('div', { class: 'stat-val', text: `${totalQ} / ${totalW}` }), el('div', { class: 'stat-lbl', text: 'Câu đã làm / sai' }))
+    );
+
+    const maxSec = Math.max(goalSec, ...days30.map((d) => d.a), 60);
+    chartEl.replaceChildren();
+    for (const d of days30) {
+      const mins = Math.round(d.a / 60);
+      const pct = Math.max(d.a > 0 ? 4 : 2, Math.round((d.a / maxSec) * 100));
+      const bar = el('div', {
+        class: d.a >= goalSec ? 'bar is-goal' : 'bar',
+        title: `${d.day} · ${mins} phút`,
+      });
+      bar.style.height = `${pct}%`;
+      chartEl.append(el('div', { class: 'bar-col' }, bar));
+    }
+  }
+
   window.addEventListener('hashchange', syncTabs);
   syncTabs();
   loadNotebook();
   renderBookmarks();
+  renderStats();
 
-  globalThis.DMX_DASHBOARD = { el, appendRuby, fmtDate, downloadFile, todayCompact, showUndo, loadNotebook, renderBookmarks };
+  globalThis.DMX_DASHBOARD = { el, appendRuby, fmtDate, downloadFile, todayCompact, showUndo, loadNotebook, renderBookmarks, renderStats };
 })();

@@ -79,6 +79,10 @@ kbd { font: 600 11px ui-monospace, monospace; border: 1px solid var(--line); bor
 .status-note { display: block; margin-top: 2px; color: var(--muted); font-size: 11.5px; }
 .status-list { margin: 4px 0 6px; padding-left: 16px; }
 .status a { color: inherit; font-weight: 600; text-decoration: underline; }
+.stats-box { margin: 0 0 8px; padding: 6px 2px 2px; font-size: 12px; color: var(--text); }
+.stats-text { margin-bottom: 5px; font-weight: 600; }
+.stats-bar { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.stats-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width .2s; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
 .row:last-child { border-bottom: 0; }
 .row small { display: block; color: var(--muted); font-size: 11.5px; }
