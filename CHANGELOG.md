@@ -3,6 +3,10 @@
 Mọi thay đổi đáng chú ý của extension được ghi ở đây.
 Định dạng theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 
+## [0.8.0] - 2026-12-21
+### Added
+- Phím `Shift + F` và công tắc **Ẩn furigana** trong popup (nhóm Học tập) để ẩn `<rt>` không nhảy dòng và rê chuột xem lại từng từ.
+
 ## [0.7.0] - 2026-12-21
 ### Added
 - Thêm chọn **Tốc độ phát** (0,5x – 2x, tự thêm giá trị lạ nếu đang đặt từ Video.js) và **Bước Shift + < / >** (0,1x hoặc 0,25x) trong nhóm Video của popup.

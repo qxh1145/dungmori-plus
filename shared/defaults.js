@@ -13,6 +13,7 @@
     quizKeys: true,
     videoKeys: true,
     hints: true,
+    furiganaHidden: false,
     tocDock: true,
     theme: 'light', // light | dark | system
     palette: 'forest', // forest | graphite | sepia (bộ màu khi ở chế độ tối)
@@ -29,6 +30,7 @@
     quizKeys: 'sync',
     videoKeys: 'sync',
     hints: 'sync',
+    furiganaHidden: 'sync',
     tocDock: 'sync',
     theme: 'sync',
     palette: 'sync',

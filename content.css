@@ -329,6 +329,10 @@ html.dmx-focus .dmx-site-header { display: none !important; }
 html.dmx-focus #application { padding-top: 0 !important; }
 html.dmx-focus #lesson-basic-container { min-height: 100vh !important; }
 
+/* ---------- Ẩn/hiện furigana ---------- */
+html.dmx-nofuri #application rt { visibility: hidden; }
+html.dmx-nofuri #application ruby:hover rt { visibility: visible; }
+
 /* ---------- Dark mode: ánh xạ màu của trang sang bộ màu tối ----------
  * Trang dùng màu hex viết cứng trong class Tailwind, nên ánh xạ theo từng nhóm class.
  */
