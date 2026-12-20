@@ -1,0 +1,865 @@
+/* Dungmori Study Plus — content script
+ * Mọi selector của trang Dungmori gom ở SEL để dễ sửa khi trang đổi giao diện.
+ */
+(() => {
+  'use strict';
+  if (window.__dmxLoaded) return;
+  window.__dmxLoaded = true;
+
+  // ---------------------------------------------------------------------------
+  // Selectors
+  // ---------------------------------------------------------------------------
+  const SEL = {
+    app: '#application',
+    lessonMain: '#lesson-main',
+    tabLesson: '#tabLesson',
+    tabExercise: '#tabExercise',
+    question: '.wrap-question',
+    checkButton: '#checkButton',
+    videoWrapper: '#video-wrapper',
+    player: '#my-video',
+    video: '#my-video_html5_api, #my-video video',
+    controlBar: '#my-video .vjs-control-bar',
+    fullscreenBtn: '#my-video .vjs-fullscreen-control',
+    toc: '#container-list-course',
+    tocScroller: '.overflow-y-auto',
+    currentLesson: '#current-lesson',
+    lesson: '.lesson',
+    groupList: '.group-list',
+    lessonName: '.name-lesson',
+    headerInner: '.header-inner',
+  };
+
+  // ---------------------------------------------------------------------------
+  // Settings / storage
+  // ---------------------------------------------------------------------------
+  const DEFAULTS = {
+    quizKeys: true,
+    videoKeys: true,
+    hints: true,
+    tocDock: true,
+    theme: 'light', // light | dark | system
+    palette: 'forest', // forest | graphite | sepia (bộ màu khi ở chế độ tối)
+    rate: 1,
+    theater: false,
+    chapterLayout: 'vertical', // vertical | horizontal
+    tocMode: {}, // bucket -> expanded | rail | hidden
+    tocWidth: {}, // bucket -> px
+    videoSize: {}, // bucket -> {w, h?}
+  };
+  const KEYS = Object.keys(DEFAULTS);
+  const hasChrome = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
+  const store = {
+    async get(keys) {
+      if (hasChrome) return chrome.storage.local.get(keys);
+      const out = {};
+      for (const k of keys) {
+        try {
+          const v = localStorage.getItem('dmx:' + k);
+          if (v != null) out[k] = JSON.parse(v);
+        } catch (_) { /* ignore */ }
+      }
+      return out;
+    },
+    set(obj) {
+      if (hasChrome) return chrome.storage.local.set(obj).catch(() => {});
+      for (const [k, v] of Object.entries(obj)) {
+        try { localStorage.setItem('dmx:' + k, JSON.stringify(v)); } catch (_) { /* ignore */ }
+      }
+    },
+  };
+  let S = structuredClone(DEFAULTS);
+  const save = (obj) => store.set(obj);
+
+  const state = {
+    focus: false,
+    tocOverride: null, // mode tạm thời khi đang theater / tập trung
+    helpOpen: false,
+    hoverVideo: false,
+    lastEnter: 0,
+    chapterSig: '',
+  };
+
+  const DOCK_MIN = 1024;
+  const bucket = () => (innerWidth >= 1920 ? 'xl' : innerWidth >= 1440 ? 'lg' : 'md');
+  const DEF_TOC = { md: 'rail', lg: 'expanded', xl: 'expanded' };
+  const DEF_TOCW = { md: 400, lg: 420, xl: 450 };
+  const TOC_ORDER = ['expanded', 'rail', 'hidden'];
+  const TOC_LABEL = { expanded: 'Mục lục: mở rộng', rail: 'Mục lục: thu gọn', hidden: 'Mục lục: ẩn' };
+  const THEME_LABEL = { light: 'Giao diện sáng', dark: 'Giao diện tối', system: 'Giao diện theo hệ thống' };
+  const PALETTES = ['forest', 'graphite', 'sepia'];
+  const PALETTE_LABEL = { forest: 'Rừng đêm', graphite: 'Than chì', sepia: 'Sepia đêm' };
+
+  // ---------------------------------------------------------------------------
+  // Helpers
+  // ---------------------------------------------------------------------------
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const root = document.documentElement;
+  const cls = (name, on) => root.classList.toggle(name, !!on);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const visible = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
+  const h = (tag, props = {}, ...kids) => {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k === 'html') el.innerHTML = v; // chỉ dùng cho SVG tĩnh của extension
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v);
+    }
+    for (const kid of kids) if (kid) el.append(kid);
+    return el;
+  };
+  const ICON = {
+    menu: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+    theater: '<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10v4M18 10v4"/></svg>',
+    focus: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    theme: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+    help: '<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>',
+    chevron: '<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
+  };
+
+  // Toast giữa đáy màn hình
+  let toastEl, toastTimer;
+  function toast(msg) {
+    if (!toastEl) {
+      toastEl = h('div', { class: 'dmx-toast', role: 'status' });
+      document.body.append(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add('dmx-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('dmx-show'), 1400);
+  }
+
+  // Thông báo nhỏ giữa video
+  function osd(text) {
+    const host = $(SEL.player);
+    if (!host) return toast(text);
+    let el = host.querySelector(':scope > .dmx-osd');
+    if (!el) {
+      el = h('div', { class: 'dmx-osd' });
+      host.append(el);
+    }
+    el.textContent = text;
+    el.classList.remove('dmx-show');
+    void el.offsetWidth;
+    el.classList.add('dmx-show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('dmx-show'), 650);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Ngữ cảnh trang
+  // ---------------------------------------------------------------------------
+  const isExercise = () => {
+    const t = $(SEL.tabExercise);
+    return !!t && getComputedStyle(t).display !== 'none';
+  };
+  const isLesson = () => !isExercise() && visible($(SEL.tabLesson));
+  const getVideo = () => $(SEL.video);
+  const dockable = () => S.tocDock && innerWidth >= DOCK_MIN && !!$(SEL.toc);
+
+  // ---------------------------------------------------------------------------
+  // Trắc nghiệm
+  // ---------------------------------------------------------------------------
+  function currentQuestion() {
+    const ex = $(SEL.tabExercise);
+    if (!ex) return null;
+    return $$(SEL.question, ex).find((q) => !q.classList.contains('hidden') && visible(q)) || null;
+  }
+  function checkBtn() {
+    return $$(SEL.checkButton).find(visible) || null;
+  }
+  function quizState() {
+    const q = currentQuestion();
+    if (!q) return null;
+    const radios = $$('input[type="radio"]', q);
+    const labels = radios.map((r) => r.closest('label')).filter(Boolean);
+    const btn = checkBtn();
+    const text = btn ? btn.textContent.trim().toUpperCase() : '';
+    // Trang chấm ngay khi chọn: nút đổi từ KIỂM TRA (khóa) sang LÀM TIẾP (bấm được)
+    const answered = !!btn && !btn.disabled && text.includes('TIẾP');
+    return { q, isMC: radios.length > 0, labels, btn, answered };
+  }
+  function flash(el) {
+    el.classList.remove('dmx-flash');
+    void el.offsetWidth;
+    el.classList.add('dmx-flash');
+    setTimeout(() => el.classList.remove('dmx-flash'), 450);
+  }
+  function pickAnswer(n) {
+    const st = quizState();
+    if (!st || !st.isMC) return false;
+    if (st.answered) {
+      toast('Câu này đã chấm — nhấn Enter để làm tiếp');
+      return true;
+    }
+    const lab = st.labels[n - 1];
+    if (!lab) return true; // phím vượt số đáp án: nuốt phím, không làm gì
+    lab.click();
+    flash(lab);
+    return true;
+  }
+  function popupPrimary() {
+    // Popup của trang (vd. kết thúc bài tập) có nút "Làm tiếp"
+    return $$('button').find((b) => b.id !== 'checkButton' && /^làm tiếp$/i.test(norm(b.textContent)) && visible(b)) || null;
+  }
+  function pressEnter(e) {
+    if (e.repeat) return true;
+    const now = Date.now();
+    if (now - state.lastEnter < 350) return true; // chống bấm đúp
+    const pop = popupPrimary();
+    if (pop) {
+      state.lastEnter = now;
+      pop.click();
+      return true;
+    }
+    const st = quizState();
+    if (!st || !st.isMC) return false;
+    if (!st.answered) {
+      toast(`Chọn đáp án bằng phím 1–${clamp(st.labels.length, 1, 9)} trước`);
+      return true;
+    }
+    state.lastEnter = now;
+    st.btn.click();
+    return true;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Video
+  // ---------------------------------------------------------------------------
+  function togglePlay() {
+    const v = getVideo();
+    if (!v) return false;
+    if (v.paused) { v.play().catch(() => {}); osd('▶ Phát'); } else { v.pause(); osd('❚❚ Dừng'); }
+    return true;
+  }
+  function seek(d, play) {
+    const v = getVideo();
+    if (!v) return false;
+    const max = Number.isFinite(v.duration) ? v.duration : Infinity;
+    v.currentTime = clamp(v.currentTime + d, 0, max);
+    if (play && v.paused) v.play().catch(() => {});
+    osd(play ? '↺ Nghe lại 5s' : (d > 0 ? '+' : '−') + Math.abs(d) + 's');
+    return true;
+  }
+  function setRate(delta) {
+    const v = getVideo();
+    if (!v) return false;
+    const r = clamp(Math.round((v.playbackRate + delta) * 100) / 100, 0.25, 3);
+    v.playbackRate = r;
+    S.rate = r;
+    save({ rate: r });
+    osd(r + 'x');
+    return true;
+  }
+  function setVolume(delta) {
+    const v = getVideo();
+    if (!v) return false;
+    v.muted = false;
+    v.volume = clamp(Math.round((v.volume + delta) * 100) / 100, 0, 1);
+    osd('Âm lượng ' + Math.round(v.volume * 100) + '%');
+    return true;
+  }
+  function toggleMute() {
+    const v = getVideo();
+    if (!v) return false;
+    v.muted = !v.muted;
+    osd(v.muted ? 'Tắt tiếng' : 'Bật tiếng');
+    return true;
+  }
+  function fullscreen() {
+    const b = $(SEL.fullscreenBtn);
+    if (!b) return false;
+    b.click();
+    return true;
+  }
+  const hookedVideos = new WeakSet();
+  function hookVideo() {
+    const v = getVideo();
+    if (!v || hookedVideos.has(v)) return;
+    hookedVideos.add(v);
+    let ignoreUntil = 0;
+    const applyRate = () => {
+      if (S.rate && S.rate !== 1 && v.playbackRate !== S.rate) {
+        ignoreUntil = Date.now() + 1500;
+        v.playbackRate = S.rate;
+      }
+    };
+    v.addEventListener('loadedmetadata', applyRate);
+    v.addEventListener('play', applyRate, { once: true });
+    v.addEventListener('ratechange', () => {
+      if (Date.now() < ignoreUntil) return;
+      if (v.playbackRate !== S.rate) { S.rate = v.playbackRate; save({ rate: S.rate }); }
+    });
+    if (v.readyState >= 1) applyRate();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Theater / kích thước video
+  // ---------------------------------------------------------------------------
+  function setTheater(on) {
+    S.theater = !!on;
+    save({ theater: S.theater });
+    state.tocOverride = null;
+    apply();
+    osd(S.theater ? 'Theater mode' : 'Thoát theater mode');
+    if (S.theater) {
+      const w = $(SEL.videoWrapper);
+      if (w) {
+        const y = w.getBoundingClientRect().top + scrollY - (state.focus ? 0 : 76) - 12;
+        scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
+    }
+  }
+
+  function startVideoResize(e) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const w = $(SEL.videoWrapper);
+    const main = $(SEL.lessonMain);
+    if (!w || !main) return;
+    const handle = e.currentTarget;
+    handle.setPointerCapture(e.pointerId);
+    const r = w.getBoundingClientRect();
+    const sx = e.clientX, sy = e.clientY, sw = r.width, sh = r.height;
+    const maxW = main.getBoundingClientRect().width;
+    cls('dmx-resizing', true);
+    const move = (ev) => {
+      const vs = { w: Math.round(clamp(sw + 2 * (ev.clientX - sx), 480, maxW)) };
+      if (ev.shiftKey) vs.h = Math.round(clamp(sh + (ev.clientY - sy), 240, innerHeight - 80));
+      S.videoSize[bucket()] = vs;
+      applyVideoSize();
+    };
+    const up = () => {
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', up);
+      handle.removeEventListener('pointercancel', up);
+      cls('dmx-resizing', false);
+      save({ videoSize: S.videoSize });
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', up);
+    handle.addEventListener('pointercancel', up);
+  }
+  function resetVideoSize() {
+    delete S.videoSize[bucket()];
+    save({ videoSize: S.videoSize });
+    applyVideoSize();
+    osd('Kích thước mặc định');
+  }
+  function applyVideoSize() {
+    const vs = S.videoSize[bucket()];
+    cls('dmx-vsize', !!vs && !S.theater);
+    cls('dmx-vfree', !!(vs && vs.h) && !S.theater);
+    if (vs) root.style.setProperty('--dmx-video-w', vs.w + 'px');
+    if (vs && vs.h) root.style.setProperty('--dmx-video-h', vs.h + 'px');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Mục lục (TOC)
+  // ---------------------------------------------------------------------------
+  const baseTocMode = () => S.tocMode[bucket()] || DEF_TOC[bucket()];
+  function effectiveTocMode() {
+    if (state.tocOverride) return state.tocOverride;
+    if (state.focus) return 'hidden';
+    if (S.theater) return baseTocMode() === 'hidden' ? 'hidden' : 'rail';
+    return baseTocMode();
+  }
+  const tocWidth = () => S.tocWidth[bucket()] || DEF_TOCW[bucket()];
+  function setTocMode(m, silent) {
+    if (state.focus || S.theater) state.tocOverride = m;
+    else {
+      S.tocMode[bucket()] = m;
+      save({ tocMode: S.tocMode });
+    }
+    apply();
+    if (!silent) toast(TOC_LABEL[m]);
+    if (m === 'expanded') setTimeout(scrollTocToCurrent, 300);
+  }
+  function cycleToc() {
+    if (!dockable()) {
+      toast(S.tocDock ? 'Màn hình hẹp: dùng nút mục lục của trang' : 'Đang tắt chế độ gắn mục lục (xem popup extension)');
+      return;
+    }
+    const cur = effectiveTocMode();
+    setTocMode(TOC_ORDER[(TOC_ORDER.indexOf(cur) + 1) % TOC_ORDER.length]);
+  }
+  function scrollTocToCurrent() {
+    const cur = $(SEL.currentLesson);
+    const sc = cur && cur.closest(SEL.tocScroller);
+    if (!cur || !sc) return;
+    const delta = cur.getBoundingClientRect().top - sc.getBoundingClientRect().top - sc.clientHeight / 2 + cur.offsetHeight / 2;
+    sc.scrollBy({ top: delta, behavior: 'smooth' });
+  }
+  function focusSearch() {
+    if (dockable() && effectiveTocMode() !== 'expanded') setTocMode('expanded', true);
+    setTimeout(() => {
+      const inp = $(SEL.toc + ' input');
+      if (inp) { inp.focus(); inp.select(); }
+    }, 320);
+  }
+  function startTocResize(e) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const handle = e.currentTarget;
+    handle.setPointerCapture(e.pointerId);
+    cls('dmx-resizing', true);
+    const move = (ev) => {
+      const w = Math.round(clamp(innerWidth - ev.clientX, 340, 600));
+      S.tocWidth[bucket()] = w;
+      root.style.setProperty('--dmx-toc-w', w + 'px');
+    };
+    const up = () => {
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', up);
+      handle.removeEventListener('pointercancel', up);
+      cls('dmx-resizing', false);
+      save({ tocWidth: S.tocWidth });
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', up);
+    handle.addEventListener('pointercancel', up);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Chế độ tập trung & giao diện
+  // ---------------------------------------------------------------------------
+  function setFocus(on) {
+    state.focus = !!on;
+    state.tocOverride = null;
+    apply();
+    toast(state.focus ? 'Chế độ tập trung — Esc hoặc Z để thoát' : 'Thoát chế độ tập trung');
+  }
+  const mq = matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => S.theme === 'dark' || (S.theme === 'system' && mq.matches);
+  function applyTheme() {
+    root.dataset.dmxPalette = PALETTES.includes(S.palette) ? S.palette : 'forest';
+    cls('dmx-dark', isDark());
+  }
+  function cyclePalette() {
+    S.palette = PALETTES[(PALETTES.indexOf(S.palette) + 1) % PALETTES.length];
+    save({ palette: S.palette });
+    if (!isDark()) { S.theme = 'dark'; save({ theme: 'dark' }); }
+    applyTheme();
+    toast('Bộ màu tối: ' + PALETTE_LABEL[S.palette]);
+  }
+  function cycleTheme() {
+    const order = ['light', 'dark', 'system'];
+    S.theme = order[(order.indexOf(S.theme) + 1) % order.length];
+    save({ theme: S.theme });
+    applyTheme();
+    toast(THEME_LABEL[S.theme]);
+  }
+  function markSiteHeader() {
+    const hdr = $(SEL.headerInner);
+    const fixed = hdr && hdr.closest('.fixed');
+    if (fixed && !fixed.classList.contains('dmx-site-header')) fixed.classList.add('dmx-site-header');
+    // Tiêu đề khóa học nổi ("Sơ cấp N5") cũng là phần tử fixed ở đỉnh trang
+    for (const el of $$(SEL.app + ' .fixed')) {
+      if (el.classList.contains('dmx-site-header') || el.closest(SEL.toc) || el.matches('.btn-show-menu')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.top < 40 && r.height > 0 && r.height < 90 && r.width < 400) el.classList.add('dmx-site-header');
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Bảng phím tắt
+  // ---------------------------------------------------------------------------
+  const SHORTCUTS = [
+    ['Trắc nghiệm', [
+      ['1 – 4 (tới 9)', 'Chọn đáp án — trang chấm đúng/sai ngay'],
+      ['Enter', 'Làm tiếp (sang câu kế)'],
+    ]],
+    ['Video', [
+      ['Space / K', 'Phát / dừng'],
+      ['J / L', 'Lùi / tua 10 giây'],
+      ['← / →', 'Lùi / tua 5 giây'],
+      ['R', 'Nghe lại 5 giây vừa qua'],
+      ['↑ / ↓', 'Âm lượng (khi trỏ chuột trên video)'],
+      ['Shift + < / >', 'Giảm / tăng tốc độ 0,25x'],
+      ['M', 'Tắt / bật tiếng'],
+      ['F', 'Full screen'],
+      ['T', 'Theater mode'],
+    ]],
+    ['Trang', [
+      ['B', 'Mục lục: mở rộng → thu gọn → ẩn'],
+      ['/', 'Tìm bài học'],
+      ['Z', 'Chế độ tập trung'],
+      ['Shift + D', 'Sáng / tối / theo hệ thống'],
+      ['Shift + P', 'Đổi bộ màu tối: Rừng đêm / Than chì / Sepia'],
+      ['?', 'Bảng phím tắt này'],
+      ['Esc', 'Đóng bảng / thoát tập trung'],
+    ]],
+  ];
+  let helpEl;
+  function openHelp() {
+    if (!helpEl) {
+      const card = h('div', { class: 'dmx-help-card', role: 'dialog', 'aria-label': 'Phím tắt' },
+        h('div', { class: 'dmx-help-head' },
+          h('div', { class: 'dmx-help-title', text: 'Phím tắt — Dungmori Study Plus' }),
+          h('button', { class: 'dmx-help-close', text: 'Esc', title: 'Đóng', onclick: closeHelp })));
+      const grid = h('div', { class: 'dmx-help-grid' });
+      for (const [title, rows] of SHORTCUTS) {
+        const col = h('div', { class: 'dmx-help-col' }, h('div', { class: 'dmx-help-sec', text: title }));
+        for (const [k, d] of rows) col.append(h('div', { class: 'dmx-help-row' }, h('kbd', { text: k }), h('span', { text: d })));
+        grid.append(col);
+      }
+      card.append(grid, h('div', { class: 'dmx-help-foot', text: 'Phím tắt tự tắt khi bạn đang gõ trong ô nhập. Cài đặt: bấm biểu tượng extension trên thanh công cụ.' }));
+      helpEl = h('div', { class: 'dmx-help', onclick: (e) => { if (e.target === helpEl) closeHelp(); } }, card);
+      document.body.append(helpEl);
+    }
+    helpEl.classList.add('dmx-show');
+    state.helpOpen = true;
+  }
+  function closeHelp() {
+    if (helpEl) helpEl.classList.remove('dmx-show');
+    state.helpOpen = false;
+  }
+
+  // ---------------------------------------------------------------------------
+  // UI của extension (rail, tay nắm, khối "Bài trong chương", gợi ý phím)
+  // ---------------------------------------------------------------------------
+  let railEl, railPct, pullEl, tocHandle, hintEl;
+  function buildChrome() {
+    if (!railEl) {
+      const btn = (icon, title, fn) => h('button', { class: 'dmx-rail-btn', title, 'aria-label': title, html: ICON[icon], onclick: fn });
+      railPct = h('div', { class: 'dmx-rail-pct', title: 'Tiến độ bài đang học' });
+      railEl = h('div', { class: 'dmx-rail' },
+        btn('menu', 'Mở mục lục (B)', () => setTocMode('expanded')),
+        railPct,
+        h('div', { class: 'dmx-rail-sep' }),
+        btn('theater', 'Theater mode (T)', () => setTheater(!S.theater)),
+        btn('focus', 'Chế độ tập trung (Z)', () => setFocus(!state.focus)),
+        btn('theme', 'Sáng / tối (Shift + D)', cycleTheme),
+        btn('help', 'Bảng phím tắt (?)', openHelp));
+      document.body.append(railEl);
+    }
+    if (!pullEl) {
+      pullEl = h('button', { class: 'dmx-pull', title: 'Hiện mục lục (B)', 'aria-label': 'Hiện mục lục', html: ICON.chevron, onclick: () => setTocMode('rail') });
+      document.body.append(pullEl);
+    }
+    if (!tocHandle) {
+      tocHandle = h('div', { class: 'dmx-toc-handle', title: 'Kéo để đổi độ rộng · double-click để về mặc định' });
+      tocHandle.addEventListener('pointerdown', startTocResize);
+      tocHandle.addEventListener('dblclick', () => {
+        delete S.tocWidth[bucket()];
+        save({ tocWidth: S.tocWidth });
+        root.style.setProperty('--dmx-toc-w', tocWidth() + 'px');
+      });
+      document.body.append(tocHandle);
+    }
+    if (!hintEl) {
+      hintEl = h('div', { class: 'dmx-hint' });
+      document.body.append(hintEl);
+    }
+  }
+
+  function ensureTheaterButton() {
+    const bar = $(SEL.controlBar);
+    if (!bar || bar.querySelector('.dmx-theater-btn')) return;
+    const b = h('button', {
+      class: 'vjs-control vjs-button dmx-theater-btn', type: 'button', title: 'Theater mode (T)', 'aria-label': 'Theater mode',
+      html: ICON.theater,
+      onclick: (e) => { e.stopPropagation(); setTheater(!S.theater); },
+    });
+    const fs = bar.querySelector('.vjs-fullscreen-control');
+    bar.insertBefore(b, fs || null);
+  }
+
+  function ensureVideoHandle() {
+    const w = $(SEL.videoWrapper);
+    if (!w || w.querySelector(':scope > .dmx-vhandle')) return;
+    const hd = h('div', { class: 'dmx-vhandle', title: 'Kéo để đổi kích thước video (giữ Shift: tự do) · double-click: mặc định' });
+    hd.addEventListener('pointerdown', startVideoResize);
+    hd.addEventListener('dblclick', (e) => { e.stopPropagation(); resetVideoSize(); });
+    w.append(hd);
+  }
+
+  function updateRail() {
+    if (!railPct) return;
+    const cur = $(SEL.currentLesson);
+    const m = cur && norm(cur.textContent).match(/(\d{1,3})%/);
+    const txt = m ? m[1] + '%' : '';
+    if (railPct.textContent !== txt) railPct.textContent = txt;
+    railEl.querySelector('[title^="Theater"]').classList.toggle('dmx-on', S.theater);
+    railEl.querySelector('[title^="Chế độ tập trung"]').classList.toggle('dmx-on', state.focus);
+  }
+
+  function updateHint() {
+    if (!hintEl) return;
+    let txt = '';
+    if (S.hints && !state.focus) {
+      if (isExercise()) {
+        const st = quizState();
+        if (S.quizKeys && st && st.isMC) txt = st.answered ? 'Enter: làm tiếp  ·  ?: phím tắt' : `1–${clamp(st.labels.length, 1, 9)}: chọn đáp án  ·  ?: phím tắt`;
+      } else if (isLesson() && S.videoKeys && getVideo()) {
+        txt = 'Space: phát/dừng  ·  J/L: ±10s  ·  T: theater  ·  ?: phím tắt';
+      }
+    }
+    if (hintEl.textContent === txt) return;
+    // Hiện gợi ý khi ngữ cảnh đổi rồi tự ẩn sau vài giây để không che nội dung
+    hintEl.textContent = txt;
+    hintEl.classList.toggle('dmx-show', !!txt);
+    clearTimeout(hintEl._t);
+    if (txt) hintEl._t = setTimeout(() => hintEl.classList.remove('dmx-show'), 6000);
+  }
+
+  // ---- Khối "Bài trong chương" (hiện trong theater mode) ----
+  function readChapter() {
+    const cur = $(SEL.currentLesson);
+    const toc = $(SEL.toc);
+    if (!toc) return null;
+    const scroller = (cur && cur.closest(SEL.tocScroller)) || toc;
+    const chapterTitle = norm((scroller.firstElementChild || {}).textContent || '').split(' Phần')[0].slice(0, 40);
+    const groups = $$(SEL.groupList, scroller).map((g) => {
+      const head = g.children[0];
+      const leaf = head && Array.from(head.querySelectorAll('*')).find((x) => x.children.length === 0 && norm(x.textContent));
+      const lessons = $$(SEL.lesson, g).map((el) => {
+        const text = norm(el.textContent);
+        return {
+          el,
+          name: norm(($(SEL.lessonName, el) || el).textContent) || text.slice(0, 60),
+          mins: (text.match(/(\d+)\s*phút/) || [])[1] || '',
+          pct: (text.match(/(\d{1,3})%/) || [])[1] || '',
+          done: !!el.querySelector('img[src*="done"]'),
+          current: el.id === 'current-lesson',
+        };
+      });
+      return { title: leaf ? norm(leaf.textContent) : '', lessons };
+    }).filter((g) => g.lessons.length);
+    return { chapterTitle, groups };
+  }
+  function thumbOf(el) {
+    for (const x of el.querySelectorAll('*')) {
+      const bg = getComputedStyle(x).backgroundImage;
+      if (bg && bg !== 'none' && bg.includes('url(') && !bg.includes('/icons/')) return bg;
+    }
+    return '';
+  }
+  function ensureChapterBlock() {
+    let block = $('.dmx-chapter');
+    if (!S.theater) { if (block) block.hidden = true; return; }
+    const tl = $(SEL.tabLesson);
+    const inner = tl && tl.firstElementChild;
+    if (!inner) return;
+    const data = readChapter();
+    if (!data || !data.groups.length) return;
+    if (!block || !inner.contains(block)) {
+      block = h('section', { class: 'dmx-chapter' });
+      const card = Array.from(inner.children).find((c) => /rounded-2xl/.test(c.className));
+      inner.insertBefore(block, card || null);
+      state.chapterSig = '';
+    }
+    block.hidden = false;
+    const all = data.groups.flatMap((g) => g.lessons);
+    const sig = S.chapterLayout + '|' + all.map((l) => l.name + l.pct + l.done + l.current).join(';');
+    if (sig === state.chapterSig) return;
+    state.chapterSig = sig;
+    block.dataset.layout = S.chapterLayout;
+    block.replaceChildren();
+    const doneCount = all.filter((l) => l.done).length;
+    const toggle = h('button', {
+      class: 'dmx-ch-toggle', type: 'button',
+      title: 'Đổi kiểu hiển thị',
+      text: S.chapterLayout === 'vertical' ? '⇆ Hàng ngang' : '⇅ Danh sách dọc',
+      onclick: () => {
+        S.chapterLayout = S.chapterLayout === 'vertical' ? 'horizontal' : 'vertical';
+        save({ chapterLayout: S.chapterLayout });
+        state.chapterSig = '';
+        ensureChapterBlock();
+      },
+    });
+    block.append(h('div', { class: 'dmx-ch-head' },
+      h('div', { class: 'dmx-ch-title', text: 'Bài trong chương' + (data.chapterTitle ? ' · ' + data.chapterTitle : '') }),
+      h('div', { class: 'dmx-ch-count', text: `${doneCount}/${all.length} bài đã xong` }),
+      toggle));
+    const list = h('div', { class: 'dmx-ch-list' });
+    let currentItem = null;
+    for (const g of data.groups) {
+      list.append(h('div', { class: 'dmx-ch-group', text: g.title }));
+      for (const l of g.lessons) {
+        const meta = [l.mins && l.mins + ' phút', l.pct && l.pct + '%'].filter(Boolean).join(' · ');
+        const thumb = h('span', { class: 'dmx-ch-thumb' });
+        const bg = thumbOf(l.el);
+        if (bg) thumb.style.backgroundImage = bg;
+        const item = h('button', {
+          class: 'dmx-ch-item' + (l.current ? ' is-current' : '') + (l.done ? ' is-done' : ''),
+          type: 'button', title: l.name,
+          onclick: () => { if (!l.current) l.el.click(); },
+        }, thumb, h('span', { class: 'dmx-ch-body' },
+          h('span', { class: 'dmx-ch-gname', text: g.title }),
+          h('span', { class: 'dmx-ch-name', text: l.name }),
+          h('span', { class: 'dmx-ch-meta', text: meta })),
+        h('span', { class: 'dmx-ch-state', text: l.done ? '✓' : l.current ? '●' : '' }));
+        if (l.current) currentItem = item;
+        list.append(item);
+      }
+    }
+    block.append(list);
+    if (currentItem) {
+      requestAnimationFrame(() => {
+        if (S.chapterLayout === 'horizontal') list.scrollLeft = currentItem.offsetLeft - list.clientWidth / 2 + currentItem.offsetWidth / 2;
+        else list.scrollTop = currentItem.offsetTop - list.clientHeight / 2 + currentItem.offsetHeight / 2;
+      });
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Áp dụng trạng thái lên trang
+  // ---------------------------------------------------------------------------
+  function apply() {
+    const dock = dockable();
+    const mode = effectiveTocMode();
+    cls('dmx-on', true);
+    cls('dmx-dock', dock);
+    if (dock) root.dataset.dmxToc = mode; else delete root.dataset.dmxToc;
+    root.style.setProperty('--dmx-toc-w', tocWidth() + 'px');
+    cls('dmx-theater', S.theater);
+    cls('dmx-focus', state.focus);
+    applyVideoSize();
+    applyTheme();
+    ensureUI();
+  }
+
+  function ensureUI() {
+    buildChrome();
+    markSiteHeader();
+    ensureTheaterButton();
+    ensureVideoHandle();
+    hookVideo();
+    updateRail();
+    updateHint();
+    ensureChapterBlock();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Bàn phím
+  // ---------------------------------------------------------------------------
+  const isTyping = (t) => {
+    if (!t || t === document.body) return false;
+    if (t.isContentEditable) return true;
+    if (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT') return true;
+    if (t.tagName === 'INPUT') return !/^(radio|checkbox|button|submit|reset|range|color|file|image)$/i.test(t.type);
+    return false;
+  };
+  function stop(e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+  function onKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (isTyping(e.target)) {
+      if (e.key === 'Escape' && e.target.closest && e.target.closest(SEL.toc)) e.target.blur();
+      return;
+    }
+    const k = e.key;
+    if (state.helpOpen) {
+      if (k === 'Escape' || k === '?') { closeHelp(); stop(e); }
+      return;
+    }
+    const lower = k.length === 1 ? k.toLowerCase() : k;
+    const exercise = isExercise();
+    const lesson = !exercise && isLesson();
+    let done = false;
+
+    // Trắc nghiệm
+    if (exercise && S.quizKeys) {
+      if (/^[1-9]$/.test(k)) done = pickAnswer(Number(k));
+      else if (k === 'Enter') done = pressEnter(e);
+    }
+
+    // Video
+    if (!done && S.videoKeys && getVideo()) {
+      if (k === ' ' || lower === 'k') done = togglePlay();
+      else if (lesson) {
+        if (lower === 'j') done = seek(-10);
+        else if (lower === 'l') done = seek(10);
+        else if (k === 'ArrowLeft') done = seek(-5);
+        else if (k === 'ArrowRight') done = seek(5);
+        else if (lower === 'r' && !e.shiftKey) done = seek(-5, true);
+        else if (k === '>' || (e.shiftKey && k === '.')) done = setRate(0.25);
+        else if (k === '<' || (e.shiftKey && k === ',')) done = setRate(-0.25);
+        else if (lower === 'm') done = toggleMute();
+        else if (lower === 'f' && !e.shiftKey) done = fullscreen();
+        else if (state.hoverVideo && k === 'ArrowUp') done = setVolume(0.05);
+        else if (state.hoverVideo && k === 'ArrowDown') done = setVolume(-0.05);
+      }
+    }
+
+    // Toàn trang
+    if (!done) {
+      if (lower === 't' && !e.shiftKey && $(SEL.videoWrapper)) { setTheater(!S.theater); done = true; }
+      else if (lower === 'b' && !e.shiftKey) { cycleToc(); done = true; }
+      else if (k === '/') { focusSearch(); done = true; }
+      else if (lower === 'z' && !e.shiftKey) { setFocus(!state.focus); done = true; }
+      else if (k === 'D') { cycleTheme(); done = true; }
+      else if (k === 'P') { cyclePalette(); done = true; }
+      else if (k === '?') { openHelp(); done = true; }
+      else if (k === 'Escape' && state.focus) { setFocus(false); done = true; }
+    }
+    if (done) stop(e);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Khởi động
+  // ---------------------------------------------------------------------------
+  function onClickCapture(e) {
+    // Nút "Ẩn" của trang trong mục lục → thu về rail (thay vì giấu hẳn)
+    const b = e.target.closest && e.target.closest(SEL.toc + ' button');
+    if (b && norm(b.textContent) === 'Ẩn' && dockable()) {
+      stop(e);
+      setTocMode('rail');
+    }
+  }
+
+  let moTimer = 0;
+  function scheduleEnsure() {
+    if (moTimer) return;
+    moTimer = setTimeout(() => { moTimer = 0; ensureUI(); }, 150);
+  }
+
+  async function init() {
+    const saved = await store.get(KEYS);
+    S = Object.assign(structuredClone(DEFAULTS), saved);
+    apply();
+    window.addEventListener('keydown', onKey, true);
+    document.addEventListener('click', onClickCapture, true);
+    document.addEventListener('mouseover', (e) => {
+      state.hoverVideo = !!(e.target.closest && e.target.closest(SEL.player));
+    }, { passive: true });
+    let lastBucket = bucket();
+    window.addEventListener('resize', () => {
+      if (bucket() !== lastBucket) { lastBucket = bucket(); state.tocOverride = null; }
+      apply();
+    });
+    mq.addEventListener('change', applyTheme);
+    new MutationObserver(scheduleEnsure).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled', 'style'] });
+    if (hasChrome && chrome.storage.onChanged) {
+      chrome.storage.onChanged.addListener((changes, area) => {
+        if (area !== 'local') return;
+        let touched = false;
+        for (const [k, { newValue }] of Object.entries(changes)) {
+          if (k in DEFAULTS) { S[k] = newValue === undefined ? structuredClone(DEFAULTS[k]) : newValue; touched = true; }
+        }
+        if (touched) { state.chapterSig = ''; apply(); }
+      });
+    }
+    // Cho phép kiểm tra nhanh từ DevTools
+    window.__dmx = { S, state, apply, quizState };
+  }
+
+  if ($(SEL.lessonMain) || $(SEL.tabLesson) || $(SEL.tabExercise)) init();
+  else {
+    // Trang chưa render xong: chờ phần nội dung bài học xuất hiện (tối đa 15 giây)
+    const mo = new MutationObserver(() => {
+      if ($(SEL.lessonMain)) { mo.disconnect(); init(); }
+    });
+    mo.observe(document.documentElement, { childList: true, subtree: true });
+    setTimeout(() => mo.disconnect(), 15000);
+  }
+})();

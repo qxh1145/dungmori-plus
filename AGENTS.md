@@ -1,0 +1,55 @@
+# AGENTS.md
+
+Hướng dẫn cho mọi AI agent (Claude Code, Codex, Cursor, …) làm việc trong repo này.
+
+## Quy tắc bắt buộc: nâng phiên bản mỗi khi sửa code
+
+Mỗi task có thay đổi code **phải** nâng số phiên bản ngay trong task đó, trước khi báo hoàn thành.
+Task chưa nâng phiên bản là task chưa xong.
+
+- "Code" gồm: `*.js`, `*.css`, `*.html`, `manifest.json`, `icons/`.
+- Không nâng khi task chỉ sửa tài liệu (`README.md` ngoài dòng phiên bản, `AGENTS.md`, `CLAUDE.md`, `CHANGELOG.md`).
+- Một task chỉ nâng **một lần**, theo mức cao nhất trong các thay đổi của task đó. Không nâng sau từng lần sửa file.
+
+### Chuẩn: Semantic Versioning 2.0.0 (`MAJOR.MINOR.PATCH`)
+
+| Mức | Khi nào | Ví dụ trong repo này |
+|---|---|---|
+| **PATCH** | Sửa lỗi, sửa giao diện/màu, chỉnh chữ hiển thị, refactor hoặc tăng tốc mà không đổi hành vi | Sửa màu đúng/sai trong dark mode, sửa selector bị trang đổi DOM |
+| **MINOR** | Thêm tính năng tương thích ngược | Phím tắt mới, tùy chọn mới trong popup, bảng màu mới, thêm `permissions` |
+| **MAJOR** | Thay đổi phá vỡ thói quen hoặc dữ liệu cũ | Bỏ tính năng/phím tắt, đổi phím tắt mặc định, đổi khóa `chrome.storage` làm mất cài đặt cũ |
+
+- Nâng một mức thì đặt các mức thấp hơn về 0: `0.2.5 → 0.3.0`, `1.4.2 → 2.0.0`.
+- Khi MAJOR còn là `0` (giai đoạn phát triển ban đầu), thay đổi phá vỡ chỉ nâng **MINOR**.
+- Chỉ lên `1.0.0` khi người dùng yêu cầu rõ.
+
+### Ràng buộc của Chrome/Brave extension
+
+Trường `"version"` trong `manifest.json` chỉ nhận 1–4 số nguyên (0–65535), ngăn bằng dấu chấm, không có số 0 ở đầu.
+Không dùng hậu tố kiểu `-beta`, `-rc.1`, `+build`: extension sẽ không nạp được.
+
+### Các chỗ phải cập nhật (phải khớp nhau)
+
+1. `manifest.json` → `"version": "X.Y.Z"`
+2. `README.md` → dòng đầu `# Dungmori Study Plus (vX.Y.Z)`
+3. `CHANGELOG.md` → thêm mục mới ở đầu, theo chuẩn [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/):
+
+   ```markdown
+   ## [X.Y.Z] - YYYY-MM-DD
+   ### Added | Changed | Fixed | Removed
+   - Mô tả ngắn, viết cho người dùng đọc.
+   ```
+
+   Chỉ dùng các nhóm có thay đổi. Ngày theo ISO 8601.
+
+Kiểm tra trước khi báo xong:
+
+```bash
+grep -n '"version"' manifest.json; head -1 README.md; grep -m1 -n '^## \[' CHANGELOG.md
+```
+
+Ba dòng phải cùng một số phiên bản.
+
+### Báo cáo
+
+Câu trả lời cuối của task phải ghi rõ: phiên bản cũ → phiên bản mới, và mức nâng (PATCH/MINOR/MAJOR) kèm lý do một dòng.

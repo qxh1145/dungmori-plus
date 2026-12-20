@@ -1,0 +1,478 @@
+/* Dungmori Study Plus */
+:root {
+  --dmx-toc-w: 360px;
+  --dmx-header: 76px;
+  --dmx-rail: 56px;
+  --dmx-col: 820px;
+  --dmx-accent: #57d061;
+  --dmx-ink: #07403f;
+  --dmx-surface: #ffffff;
+  --dmx-surface-2: #f4f5fa;
+  --dmx-text: #1e1e1e;
+  --dmx-muted: #6b7280;
+  --dmx-line: #e3e5ec;
+  --dmx-shadow: 0 6px 24px rgba(16, 24, 40, 0.12);
+}
+html.dmx-focus { --dmx-header: 0px; }
+/* ---------- Bộ màu tối ----------
+ * Nguyên tắc:
+ *  - Nền không đen tuyệt đối, chữ không trắng tuyệt đối (giảm lóa, giảm nhòe chữ).
+ *  - Màu trung tính được "nhuộm" cùng sắc độ với từng bộ màu → toàn trang hài hòa (đơn sắc / tương đồng).
+ *  - Phân tầng bằng độ sáng: nền < thẻ < thẻ nổi < đường kẻ (mỗi bậc sáng hơn rõ rệt), không dựa vào đổ bóng.
+ *  - Tỉ lệ 60-30-10: nền trung tính · bề mặt/chữ · màu nhấn xanh lá thương hiệu.
+ *  - Tương phản WCAG: chữ chính ≥ 12:1, chữ phụ ≥ 7:1, chữ mờ ≥ 4.5:1, màu nhấn ≥ 3:1 (đã kiểm bằng script).
+ *  - Màu ngữ nghĩa (đúng / sai / cảnh báo) giữ nghĩa ở cả 3 bộ, chỉ đổi sắc cho hợp nền.
+ */
+html.dmx-dark, html.dmx-dark[data-dmx-palette="forest"] {
+  /* Rừng đêm — xanh rêu ngả teal, cùng họ màu với thương hiệu Dungmori */
+  --d-bg: #0e1513; --d-surface: #151f1c; --d-raised: #1c2925; --d-sunken: #0a100e;
+  --d-line: #283732; --d-line-strong: #36483f;
+  --d-text: #e3ede9; --d-text-2: #b4c5bf; --d-muted: #879a93;
+  --d-brand: #9fd9c6; --d-accent: #5acf68; --d-on-accent: #062414; --d-soft: #1b3a27;
+  --d-ok-bg: #17351f; --d-bad-bg: #3a1a1e; --d-bad: #f2777f; --d-warn: #f4a259; --d-hl: #2e2c17; --d-link: #8ec9f5;
+}
+html.dmx-dark[data-dmx-palette="graphite"] {
+  /* Than chì — xám lạnh trung tính, để màu nhấn xanh lá nổi bật nhất */
+  --d-bg: #111316; --d-surface: #181b1f; --d-raised: #20242a; --d-sunken: #0c0e10;
+  --d-line: #2c3137; --d-line-strong: #3a4047;
+  --d-text: #e5e7ea; --d-text-2: #b9bfc6; --d-muted: #8b939c;
+  --d-brand: #9cddb0; --d-accent: #57d061; --d-on-accent: #062414; --d-soft: #1c3324;
+  --d-ok-bg: #173420; --d-bad-bg: #3a1b1f; --d-bad: #f2777f; --d-warn: #f4a259; --d-hl: #2e2b18; --d-link: #8ab4f8;
+}
+html.dmx-dark[data-dmx-palette="sepia"] {
+  /* Sepia đêm — nâu ấm, ít ánh sáng xanh, dễ chịu khi học buổi tối; màu nhấn chuyển sang xanh cốm cho hợp nền ấm */
+  --d-bg: #181410; --d-surface: #201b16; --d-raised: #29231d; --d-sunken: #120f0c;
+  --d-line: #372f27; --d-line-strong: #463c32;
+  --d-text: #ede2d0; --d-text-2: #cdbfaa; --d-muted: #a39581;
+  --d-brand: #c9d9a5; --d-accent: #8ccb6e; --d-on-accent: #1c2410; --d-soft: #2a3320;
+  --d-ok-bg: #28351a; --d-bad-bg: #3b1f18; --d-bad: #e58a6e; --d-warn: #e9a35a; --d-hl: #3a2f17; --d-link: #e0b77a;
+}
+html.dmx-dark {
+  color-scheme: dark;
+  --dmx-surface: var(--d-surface);
+  --dmx-surface-2: var(--d-raised);
+  --dmx-text: var(--d-text);
+  --dmx-muted: var(--d-muted);
+  --dmx-line: var(--d-line);
+  --dmx-accent: var(--d-accent);
+  --dmx-ink: var(--d-brand);
+  --dmx-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+html.dmx-resizing, html.dmx-resizing * { user-select: none !important; }
+html.dmx-resizing iframe, html.dmx-resizing video { pointer-events: none; }
+
+/* ---------- Video: đúng tỉ lệ 16:9 thay vì cao cố định 413px ---------- */
+html.dmx-on #my-video:not(.vjs-fullscreen) {
+  height: auto !important;
+  width: 100% !important;
+  aspect-ratio: 16 / 9;
+}
+html.dmx-vfree #my-video:not(.vjs-fullscreen) {
+  aspect-ratio: auto;
+  height: var(--dmx-video-h) !important;
+}
+html.dmx-on #video-wrapper { position: relative; }
+
+/* Nút theater trong thanh điều khiển Video.js */
+.video-js .dmx-theater-btn {
+  cursor: pointer;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+.video-js .dmx-theater-btn svg {
+  width: 18px; height: 18px;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
+}
+html.dmx-theater .video-js .dmx-theater-btn { color: var(--dmx-accent); }
+
+/* Thông báo giữa video */
+.dmx-osd {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%) scale(0.96);
+  background: rgba(0, 0, 0, 0.66); color: #fff;
+  padding: 8px 16px; border-radius: 999px;
+  font: 600 15px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+  opacity: 0; pointer-events: none; z-index: 30;
+  transition: opacity 0.15s, transform 0.15s;
+}
+.dmx-osd.dmx-show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+/* Tay nắm kéo giãn video */
+.dmx-vhandle {
+  position: absolute; right: -10px; bottom: -10px;
+  width: 20px; height: 20px; z-index: 6;
+  cursor: nwse-resize; border-radius: 6px;
+  background:
+    linear-gradient(135deg, transparent 0 45%, var(--dmx-ink) 45% 52%, transparent 52% 62%, var(--dmx-ink) 62% 69%, transparent 69%),
+    var(--dmx-surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  opacity: 0; transition: opacity 0.15s;
+  touch-action: none;
+}
+#video-wrapper:hover .dmx-vhandle, html.dmx-resizing .dmx-vhandle { opacity: 1; }
+html.dmx-theater .dmx-vhandle { display: none; }
+
+/* ---------- Mục lục gắn cột (không che nội dung) ---------- */
+html.dmx-dock .btn-show-menu { display: none !important; }
+html.dmx-dock #container-list-course {
+  top: var(--dmx-header) !important;
+  height: calc(100vh - var(--dmx-header)) !important;
+  z-index: 40 !important;
+  transition: right 0.25s ease !important;
+  box-shadow: -1px 0 0 var(--dmx-line);
+}
+html.dmx-dock #container-list-course .menu-content { outline: none !important; }
+html.dmx-dock[data-dmx-toc="expanded"] #container-list-course { right: 0 !important; width: var(--dmx-toc-w) !important; }
+html.dmx-dock[data-dmx-toc="rail"] #container-list-course,
+html.dmx-dock[data-dmx-toc="hidden"] #container-list-course { right: -1500px !important; }
+
+html.dmx-dock #lesson-basic-container { transition: padding-right 0.25s ease; }
+html.dmx-dock[data-dmx-toc="expanded"] #lesson-basic-container { padding-right: calc(var(--dmx-toc-w) + 32px) !important; }
+html.dmx-dock[data-dmx-toc="rail"] #lesson-basic-container { padding-right: calc(var(--dmx-rail) + 32px) !important; }
+html.dmx-dock #lesson-main { transform: none !important; max-width: 100% !important; }
+html.dmx-dock #lesson-main .lesson-main-container {
+  width: 100% !important;
+  max-width: var(--dmx-col) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* Rail (thanh mỏng) */
+.dmx-rail {
+  position: fixed; right: 0; top: var(--dmx-header); bottom: 0;
+  width: var(--dmx-rail); z-index: 41;
+  display: none; flex-direction: column; align-items: center; gap: 6px;
+  padding: 12px 0;
+  background: var(--dmx-surface);
+  box-shadow: -1px 0 0 var(--dmx-line);
+}
+html.dmx-dock[data-dmx-toc="rail"] .dmx-rail { display: flex; }
+.dmx-rail-btn {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: grid; place-items: center;
+  border: 0; background: transparent; color: var(--dmx-ink); cursor: pointer;
+}
+html.dmx-dark .dmx-rail-btn { color: var(--dmx-text); }
+.dmx-rail-btn:hover { background: rgba(87, 208, 97, 0.16); }
+.dmx-rail-btn.dmx-on { background: rgba(87, 208, 97, 0.22); color: #1a7f2b; }
+.dmx-rail-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dmx-rail-pct { font: 600 11px/1 system-ui, sans-serif; color: var(--dmx-muted); min-height: 11px; }
+.dmx-rail-sep { width: 24px; height: 1px; background: var(--dmx-line); margin: 4px 0; }
+
+/* Nút kéo mục lục ra khi đang ẩn */
+.dmx-pull {
+  position: fixed; right: 0; top: calc(var(--dmx-header) + 16px);
+  width: 28px; height: 44px; z-index: 41;
+  display: none; place-items: center;
+  border: 0; border-radius: 12px 0 0 12px; cursor: pointer;
+  background: var(--dmx-surface); color: var(--dmx-ink);
+  box-shadow: var(--dmx-shadow);
+}
+.dmx-pull svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+html.dmx-dock[data-dmx-toc="hidden"]:not(.dmx-focus) .dmx-pull { display: grid; }
+
+/* Tay nắm đổi độ rộng mục lục */
+.dmx-toc-handle {
+  position: fixed; top: var(--dmx-header); bottom: 0;
+  right: calc(var(--dmx-toc-w) - 4px); width: 8px; z-index: 42;
+  cursor: ew-resize; display: none; touch-action: none;
+}
+.dmx-toc-handle::after {
+  content: ""; position: absolute; left: 3px; top: 0; bottom: 0; width: 2px;
+  background: var(--dmx-accent); opacity: 0; transition: opacity 0.15s;
+}
+.dmx-toc-handle:hover::after, html.dmx-resizing .dmx-toc-handle::after { opacity: 1; }
+html.dmx-dock[data-dmx-toc="expanded"] .dmx-toc-handle { display: block; }
+
+/* ---------- Theater mode ---------- */
+html.dmx-theater #lesson-main { max-width: 100% !important; transform: none !important; }
+html.dmx-theater #lesson-main #tabLesson,
+html.dmx-theater #lesson-main #tabList { width: 100% !important; max-width: 100% !important; }
+html.dmx-theater #video-wrapper {
+  width: min(100%, calc((100vh - var(--dmx-header) - 28px) * 16 / 9)) !important;
+  margin-left: auto !important; margin-right: auto !important;
+}
+html.dmx-theater #tabLesson > div > :not(#video-wrapper):not(.dmx-chapter) {
+  max-width: var(--dmx-col);
+  margin-left: auto; margin-right: auto;
+}
+html.dmx-theater #lesson-basic-container { padding-top: 14px !important; }
+html.dmx-theater #lesson-main { padding-top: 0 !important; }
+
+/* Kích thước tự chỉnh (kéo giãn) */
+html.dmx-vsize #lesson-main #tabLesson {
+  width: 100% !important;
+  max-width: max(var(--dmx-col), var(--dmx-video-w)) !important;
+  margin-left: auto !important; margin-right: auto !important;
+}
+html.dmx-vsize #video-wrapper {
+  width: min(100%, var(--dmx-video-w)) !important;
+  margin-left: auto !important; margin-right: auto !important;
+}
+
+/* ---------- Khối "Bài trong chương" ---------- */
+.dmx-chapter {
+  max-width: 1100px; margin: 20px auto 24px;
+  background: var(--dmx-surface); color: var(--dmx-text);
+  border-radius: 16px; padding: 14px 16px 16px;
+  font-family: inherit;
+}
+.dmx-chapter[hidden] { display: none !important; }
+.dmx-ch-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.dmx-ch-title { font-weight: 700; font-size: 16px; color: var(--dmx-ink); }
+html.dmx-dark .dmx-ch-title { color: var(--dmx-text); }
+.dmx-ch-count { font-size: 13px; color: var(--dmx-muted); }
+.dmx-ch-toggle {
+  margin-left: auto; border: 1px solid var(--dmx-line); background: transparent; color: var(--dmx-text);
+  border-radius: 999px; padding: 5px 12px; font-size: 13px; cursor: pointer;
+}
+.dmx-ch-toggle:hover { border-color: var(--dmx-accent); }
+.dmx-ch-list { position: relative; }
+.dmx-ch-group {
+  font-size: 12px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase;
+  color: var(--dmx-muted); margin: 12px 4px 4px;
+}
+.dmx-ch-item {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  border: 1px solid transparent; background: transparent; color: inherit;
+  border-radius: 12px; padding: 6px; text-align: left; cursor: pointer;
+}
+.dmx-ch-item:hover { background: var(--dmx-surface-2); }
+.dmx-ch-item.is-current { background: rgba(87, 208, 97, 0.14); border-color: rgba(87, 208, 97, 0.6); cursor: default; }
+.dmx-ch-thumb {
+  flex: none; width: 96px; aspect-ratio: 16 / 9; border-radius: 8px;
+  background: var(--dmx-surface-2) center / cover no-repeat;
+}
+.dmx-ch-body { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.dmx-ch-gname { display: none; font-size: 11px; color: var(--dmx-muted); }
+.dmx-ch-name { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dmx-ch-meta { font-size: 12px; color: var(--dmx-muted); }
+.dmx-ch-state { margin-left: auto; padding: 0 6px; color: #1a9b36; font-weight: 700; }
+.dmx-ch-item.is-current .dmx-ch-state { color: var(--dmx-accent); }
+
+.dmx-chapter[data-layout="vertical"] .dmx-ch-list { max-height: 420px; overflow-y: auto; padding-right: 4px; }
+.dmx-chapter[data-layout="horizontal"] .dmx-ch-list {
+  display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity;
+}
+.dmx-chapter[data-layout="horizontal"] .dmx-ch-group { display: none; }
+.dmx-chapter[data-layout="horizontal"] .dmx-ch-item {
+  flex: none; width: 200px; flex-direction: column; align-items: stretch; gap: 6px;
+  position: relative; scroll-snap-align: start;
+}
+.dmx-chapter[data-layout="horizontal"] .dmx-ch-thumb { width: 100%; }
+.dmx-chapter[data-layout="horizontal"] .dmx-ch-gname { display: block; }
+.dmx-chapter[data-layout="horizontal"] .dmx-ch-name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.dmx-chapter[data-layout="horizontal"] .dmx-ch-state { position: absolute; top: 10px; right: 10px; background: var(--dmx-surface); border-radius: 999px; padding: 0 6px; }
+.dmx-chapter[data-layout="horizontal"] .dmx-ch-state:empty { display: none; }
+
+/* ---------- Trắc nghiệm ---------- */
+.dmx-flash { animation: dmx-flash 0.45s ease-out; }
+@keyframes dmx-flash {
+  0% { box-shadow: 0 0 0 0 rgba(87, 208, 97, 0.7); }
+  100% { box-shadow: 0 0 0 10px rgba(87, 208, 97, 0); }
+}
+
+/* ---------- Gợi ý phím, toast, bảng phím tắt ---------- */
+.dmx-hint {
+  position: fixed; left: 16px; bottom: 16px; z-index: 45;
+  background: var(--dmx-surface); color: var(--dmx-muted);
+  border: 1px solid var(--dmx-line); border-radius: 999px;
+  padding: 6px 12px; font: 12px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+  box-shadow: var(--dmx-shadow);
+  opacity: 0; transform: translateY(6px); pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.dmx-hint.dmx-show { opacity: 0.92; transform: none; }
+
+.dmx-toast {
+  position: fixed; left: 50%; top: calc(var(--dmx-header) + 14px); z-index: 2147483000;
+  transform: translate(-50%, -8px);
+  background: #10231f; color: #fff;
+  padding: 9px 16px; border-radius: 10px;
+  font: 500 14px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.18s;
+}
+.dmx-toast.dmx-show { opacity: 1; transform: translate(-50%, 0); }
+
+.dmx-help {
+  position: fixed; inset: 0; z-index: 2147482000;
+  display: none; place-items: center; padding: 16px;
+  background: rgba(10, 20, 18, 0.45);
+}
+.dmx-help.dmx-show { display: grid; }
+.dmx-help-card {
+  width: min(860px, 100%); max-height: calc(100vh - 32px); overflow: auto;
+  background: var(--dmx-surface); color: var(--dmx-text);
+  border-radius: 16px; padding: 20px 22px; box-shadow: var(--dmx-shadow);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.dmx-help-head { display: flex; align-items: center; margin-bottom: 14px; }
+.dmx-help-title { font-weight: 700; font-size: 17px; }
+.dmx-help-close {
+  margin-left: auto; border: 1px solid var(--dmx-line); background: transparent; color: var(--dmx-muted);
+  border-radius: 8px; padding: 3px 10px; cursor: pointer; font: inherit; font-size: 12px;
+}
+.dmx-help-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px 24px; }
+.dmx-help-sec { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--dmx-muted); margin-bottom: 8px; }
+.dmx-help-row { display: flex; align-items: baseline; gap: 10px; padding: 4px 0; }
+.dmx-help-row kbd {
+  flex: none; min-width: 92px; font: 600 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--dmx-surface-2); border: 1px solid var(--dmx-line); border-bottom-width: 2px;
+  border-radius: 6px; padding: 0 6px; text-align: center; color: var(--dmx-text);
+}
+.dmx-help-foot { margin-top: 16px; font-size: 12px; color: var(--dmx-muted); }
+
+/* ---------- Chế độ tập trung ---------- */
+html.dmx-focus .dmx-site-header { display: none !important; }
+html.dmx-focus #application { padding-top: 0 !important; }
+html.dmx-focus #lesson-basic-container { min-height: 100vh !important; }
+
+/* ---------- Dark mode: ánh xạ màu của trang sang bộ màu tối ----------
+ * Trang dùng màu hex viết cứng trong class Tailwind, nên ánh xạ theo từng nhóm class.
+ */
+html.dmx-dark { scrollbar-color: var(--d-line-strong) var(--d-bg); }
+html.dmx-dark ::selection { background: var(--d-soft); color: var(--d-text); }
+
+/* Tầng 0 — nền trang */
+html.dmx-dark, html.dmx-dark body,
+html.dmx-dark #application, html.dmx-dark #default_page,
+html.dmx-dark #lesson-basic-container,
+html.dmx-dark [class*="bg-[#F4F5FA]"] { background-color: var(--d-bg) !important; color: var(--d-text); }
+
+/* Tầng 1 — thẻ, header, mục lục */
+html.dmx-dark .bg-white,
+html.dmx-dark .bg-gray-50,
+html.dmx-dark .dmx-site-header,
+html.dmx-dark #container-list-course,
+html.dmx-dark #container-list-course .menu-content { background-color: var(--d-surface) !important; }
+html.dmx-dark .dmx-site-header { box-shadow: 0 1px 0 var(--d-line); }
+
+/* Tầng 2 — chip, nút phụ, ô nổi */
+html.dmx-dark [class*="bg-[#F5F5F5]"],
+html.dmx-dark .bg-gray-300 { background-color: var(--d-raised) !important; }
+html.dmx-dark [class*="bg-[#D9D9D9]"],
+html.dmx-dark [class*="bg-[#D0D3DA]"] { background-color: var(--d-line-strong) !important; }
+
+/* Nền nhấn nhạt (tab, máy chủ đang chọn, ô xanh nhạt) */
+html.dmx-dark [class*="bg-[#C1EACA]"],
+html.dmx-dark [class*="bg-[#F0FFF1]"],
+html.dmx-dark [class*="bg-[#CCF8D1]"],
+html.dmx-dark [class*="hover:bg-[#F7FFF0]"]:hover { background-color: var(--d-soft) !important; }
+html.dmx-dark [class*="bg-[#95FF99]"] { background-color: var(--d-ok-bg) !important; }
+html.dmx-dark [class*="bg-[#FFF193]"] { background-color: var(--d-hl) !important; }
+
+/* Nút xanh thương hiệu: giữ màu nhấn, chữ tối để đủ tương phản */
+html.dmx-dark [class*="bg-[#57D061]"],
+html.dmx-dark .bg-green-500 { background-color: var(--d-accent) !important; }
+html.dmx-dark [class*="bg-[#57D061]"],
+html.dmx-dark [class*="bg-[#57D061]"] *,
+html.dmx-dark .bg-green-500,
+html.dmx-dark .bg-green-500 * { color: var(--d-on-accent) !important; }
+
+/* Chữ */
+html.dmx-dark #lesson-main,
+html.dmx-dark #container-list-course,
+html.dmx-dark .text-black,
+html.dmx-dark .text-gray-800,
+html.dmx-dark [class*="text-[#1E1E1E]"],
+html.dmx-dark [class*="text-[#414348]"] { color: var(--d-text) !important; }
+html.dmx-dark [class*="text-[#07403F]"],
+html.dmx-dark [class*="text-[#073A3B]"],
+html.dmx-dark [class*="text-[#0C403F]"],
+html.dmx-dark [class*="text-[#176867]"] { color: var(--d-brand) !important; }
+html.dmx-dark .text-gray-500,
+html.dmx-dark [class*="text-[#757575]"],
+html.dmx-dark [class*="text-[#B3B3B3]"],
+html.dmx-dark [style*="color: rgb(85, 85, 85)"] { color: var(--d-muted) !important; }
+html.dmx-dark [class*="text-[#57D061]"],
+html.dmx-dark .text-green-500 { color: var(--d-accent) !important; }
+html.dmx-dark .text-red-600,
+html.dmx-dark [class*="text-[#EC221F]"] { color: var(--d-bad) !important; }
+html.dmx-dark [class*="text-[#EF6D13]"] { color: var(--d-warn) !important; }
+html.dmx-dark .text-blue-600 { color: var(--d-link) !important; }
+html.dmx-dark #lesson-main a:not([class*="bg-"]) { color: var(--d-link); }
+html.dmx-dark rt { color: var(--d-muted); }
+
+/* Viền */
+html.dmx-dark [class*="border-[#d0d3da]"],
+html.dmx-dark [class*="border-[#D0D3DA]"],
+html.dmx-dark [class*="border-[#D9D9D9]"],
+html.dmx-dark .border-white { border-color: var(--d-line) !important; }
+html.dmx-dark [class*="border-[#176867]"] { border-color: var(--d-brand) !important; }
+html.dmx-dark [class*="border-[#57D061]"],
+html.dmx-dark .border-green-500 { border-color: var(--d-accent) !important; }
+
+/* Ô nhập */
+/* :where() giữ specificity thấp để các rule trạng thái đúng/sai bên dưới thắng được */
+html.dmx-dark #application input:where(:not([type="radio"], [type="checkbox"], [type="range"])),
+html.dmx-dark #application textarea,
+html.dmx-dark #application select {
+  background-color: var(--d-sunken) !important; color: var(--d-text) !important; border-color: var(--d-line) !important;
+}
+html.dmx-dark #application ::placeholder { color: var(--d-muted) !important; }
+/* Ô điền từ (.missingWord): lúc chấm trang tô bằng style inline (jQuery .css → rgb(...)),
+   lúc xem lại thì dùng class Tailwind → giữ màu đúng / sai */
+html.dmx-dark #application input[style*="rgb(87, 208, 97)"],
+html.dmx-dark #application input[style*="#57D061" i],
+html.dmx-dark #application input[class*="bg-[#95FF99]"] { background-color: var(--d-ok-bg) !important; border-color: var(--d-accent) !important; }
+html.dmx-dark #application input[style*="rgb(255, 124, 121)"],
+html.dmx-dark #application input[style*="#FF7C79" i],
+html.dmx-dark #application input[class*="bg-[#FDD3D0]"] { background-color: var(--d-bad-bg) !important; border-color: var(--d-bad) !important; }
+
+/* Header: icon vẽ bằng stroke currentColor */
+html.dmx-dark .dmx-site-header svg { color: var(--d-text-2) !important; }
+html.dmx-dark .dmx-site-header .stroke-current { stroke: var(--d-text-2) !important; }
+html.dmx-dark .dmx-site-header svg:hover { color: var(--d-accent) !important; }
+
+/* Mục lục: bài đang học (nền gradient inline của trang) */
+html.dmx-dark #current-lesson { background: linear-gradient(90deg, var(--d-surface) 0%, var(--d-soft) 100%) !important; box-shadow: inset 3px 0 0 var(--d-accent); border-radius: 12px; }
+html.dmx-dark #container-list-course .lessons { border-color: var(--d-line) !important; }
+html.dmx-dark img[src*="/icons/"] { filter: brightness(1.12); }
+
+/* Đáp án trắc nghiệm: nền theo trạng thái đúng / sai, giữ viền màu của trang */
+html.dmx-dark .span-option { background-color: var(--d-surface) !important; color: var(--d-text) !important; }
+html.dmx-dark .span-option[class*="border-[#F4F5FA]"] { border-color: var(--d-line) !important; }
+html.dmx-dark .span-option[class*="border-[#F4F5FA]"]:hover { border-color: var(--d-line-strong) !important; background-color: var(--d-raised) !important; }
+html.dmx-dark .span-option[class*="border-[#57D061]"] { background-color: var(--d-ok-bg) !important; border-color: var(--d-accent) !important; }
+html.dmx-dark .span-option:not([class*="border-[#F4F5FA]"]):not([class*="border-[#57D061]"]) { background-color: var(--d-bad-bg) !important; border-color: var(--d-bad) !important; }
+
+/* Ảnh nội dung: giảm nhẹ độ sáng cho đỡ chói trên nền tối */
+html.dmx-dark #lesson-main img:not([src*="/icons/"]):not([src*=".svg"]) { filter: brightness(0.92); }
+
+/* UI của extension theo bộ màu */
+html.dmx-dark .dmx-toast { background: var(--d-raised); color: var(--d-text); box-shadow: 0 0 0 1px var(--d-line), 0 8px 24px rgba(0, 0, 0, 0.4); }
+html.dmx-dark .dmx-rail-btn.dmx-on { color: var(--d-accent); background: var(--d-soft); }
+html.dmx-dark .dmx-ch-item.is-current { background: var(--d-soft); border-color: var(--d-accent); }
+html.dmx-dark .dmx-ch-state { color: var(--d-accent); }
+html.dmx-dark .dmx-help { background: rgba(0, 0, 0, 0.55); }
+
+/* Viền mặc định của Tailwind (border không kèm màu) */
+html.dmx-dark [class*="border"]:not([class*="border-["]):not([class*="border-green"]):not([class*="border-red"]):not([class*="border-white"]):not([class*="border-none"]) { border-color: var(--d-line); }
+
+/* Trạng thái "đang chọn": cùng một ngôn ngữ cho máy chủ, độ phân giải, công tắc */
+html.dmx-dark .server-video.active,
+html.dmx-dark .quality-video.active {
+  background-color: var(--d-soft) !important;
+  color: var(--d-accent) !important;
+  box-shadow: inset 0 0 0 1px var(--d-accent);
+}
+html.dmx-dark .server-video:not(.active):hover,
+html.dmx-dark .quality-video:not(.active):hover { background-color: var(--d-raised) !important; }
+html.dmx-dark .peer:checked ~ [class*="peer-checked:bg-"] { background-color: var(--d-accent) !important; }
+
+/* Trạng thái sai (câu sắp xếp, popup giải thích) — đặt sau nhóm màu xanh để thắng khi phần tử mang cả hai class */
+html.dmx-dark [class*="bg-[#FDD3D0]"],
+html.dmx-dark [class*="bg-[#FEE9E7]"] { background-color: var(--d-bad-bg) !important; }
+html.dmx-dark [class*="border-[#FF7C79]"] { border-color: var(--d-bad) !important; }
+html.dmx-dark [class*="text-[#FF7C79]"] { color: var(--d-bad) !important; }
+/* Ô trống của câu sắp xếp: chữ trùng màu nền như bản gốc */
+html.dmx-dark [class*="text-[#D9D9D9]"] { color: var(--d-line-strong) !important; }
+html.dmx-dark [class*="bg-[#D9D9D9]"][class*="border-[#D9D9D9]"] { border-color: var(--d-line-strong) !important; }
+
+/* Popup giải thích đáp án: trang tự đặt max-width theo bố cục cũ → trải theo vùng nội dung mới */
+html.dmx-dock #explanationPopup { max-width: none !important; }
+html.dmx-dock[data-dmx-toc="rail"] #explanationPopup { right: var(--dmx-rail) !important; }
+html.dmx-dock[data-dmx-toc="expanded"] #explanationPopup { right: var(--dmx-toc-w) !important; }
+html.dmx-dark #explanationPopup { box-shadow: 0 -1px 0 var(--d-line), 0 -12px 32px rgba(0, 0, 0, 0.45) !important; }

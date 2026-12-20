@@ -1,0 +1,60 @@
+# Dungmori Study Plus (v0.2.2)
+
+Extension Chrome giúp học trên trang bài học của Dungmori nhanh hơn. Nó chỉ thay đổi giao diện phía trình duyệt, không đụng tới tài khoản hay dữ liệu của Dungmori.
+
+## Cài đặt
+
+1. Giải nén file `dungmori-plus.zip`.
+2. Mở `chrome://extensions` và bật **Developer mode** (góc trên bên phải).
+3. Bấm **Load unpacked** rồi chọn thư mục `dungmori-plus` vừa giải nén.
+4. Tải lại trang bài học Dungmori. Bấm `?` để xem bảng phím tắt.
+
+Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ của extension trong `chrome://extensions`.
+
+## Tính năng
+
+- **Trắc nghiệm bằng bàn phím:** phím 1–4 (tới 9) chọn đáp án, trang chấm ngay; Enter để LÀM TIẾP. Sau khi đã chấm, phím số bị khóa để không chọn nhầm. Chỉ áp dụng cho câu trắc nghiệm.
+- **Video:** luôn đúng tỉ lệ 16:9 (không còn viền đen). Có phím tắt kiểu YouTube và nhớ tốc độ phát cho các bài sau.
+- **Theater mode (T hoặc nút trên thanh video):** video giãn hết chiều ngang, không cần full screen. Cuộn xuống có khối **Bài trong chương** với nút đổi danh sách dọc ↔ hàng ngang.
+- **Kéo giãn video:** rê chuột vào video, kéo tay nắm ở góc dưới phải (giữ Shift để kéo tự do). Double-click tay nắm để về mặc định.
+- **Mục lục gắn cột:** không còn che nội dung. Có 3 trạng thái: mở rộng (kéo mép trái để đổi độ rộng), thu gọn thành thanh mỏng, ẩn. Nút "Ẩn" của trang sẽ thu mục lục về thanh mỏng.
+- **Chế độ tập trung (Z):** ẩn header và mục lục.
+- **Dark mode (Shift + D) với 3 bộ màu (Shift + P hoặc chọn trong popup):**
+    - *Rừng đêm* (mặc định): xanh rêu ngả teal, cùng họ màu với thương hiệu Dungmori.
+    - *Than chì*: xám lạnh trung tính, màu nhấn xanh lá nổi bật nhất.
+    - *Sepia đêm*: nâu ấm, ít ánh sáng xanh, dễ chịu khi học buổi tối.
+
+  Cả 3 bộ theo cùng nguyên tắc: nền không đen tuyệt đối và chữ không trắng tuyệt đối; màu trung tính được nhuộm cùng sắc độ với bộ màu; phân tầng bằng độ sáng (nền < thẻ < thẻ nổi < đường kẻ); tỉ lệ 60-30-10 với màu nhấn xanh lá; tương phản đạt WCAG (chữ chính ≥ 12:1, chữ phụ ≥ 7:1, chữ mờ ≥ 4.5:1).
+- **Popup cài đặt:** bấm biểu tượng extension để bật/tắt từng nhóm tính năng hoặc đặt lại kích thước.
+
+## Phím tắt
+
+| Phím | Hành động | Ở đâu |
+| --- | --- | --- |
+| 1 – 4 (tới 9) | Chọn đáp án | Tab Bài tập |
+| Enter | Làm tiếp | Tab Bài tập |
+| Space / K | Phát / dừng | Mọi nơi |
+| J / L | Lùi / tua 10 giây | Tab Bài học |
+| ← / → | Lùi / tua 5 giây | Tab Bài học |
+| R | Nghe lại 5 giây | Tab Bài học |
+| ↑ / ↓ | Âm lượng | Khi trỏ chuột trên video |
+| Shift + < / > | Giảm / tăng tốc độ 0,25x | Tab Bài học |
+| M | Tắt / bật tiếng | Tab Bài học |
+| F | Full screen | Tab Bài học |
+| T | Theater mode | Mọi nơi |
+| B | Mục lục: mở rộng → thu gọn → ẩn | Mọi nơi |
+| / | Tìm bài học | Mọi nơi |
+| Z | Chế độ tập trung | Mọi nơi |
+| Shift + D | Sáng / tối / theo hệ thống | Mọi nơi |
+| Shift + P | Đổi bộ màu tối | Mọi nơi |
+| ? | Bảng phím tắt | Mọi nơi |
+| Esc | Đóng bảng / thoát tập trung | Mọi nơi |
+
+Phím tắt tự tắt khi bạn đang gõ trong ô nhập, và không đụng tới tổ hợp Ctrl / Cmd / Alt.
+
+## Ghi chú kỹ thuật
+
+- Manifest V3, chỉ xin quyền `storage`, chỉ chạy trên `dungmori.com/khoa-hoc/*`.
+- Mọi selector của trang nằm trong object `SEL` ở đầu `content.js`. Khi Dungmori đổi giao diện thì sửa ở đó.
+- Ở cửa sổ hẹp hơn 1024 px, mục lục giữ nguyên cách hoạt động gốc của trang.
+- Khi bấm một bài trong khối "Bài trong chương", trang có thể hỏi "Bạn muốn chuyển bài?" nếu bài hiện tại chưa xong. Đó là popup của Dungmori.
