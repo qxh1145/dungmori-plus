@@ -29,6 +29,29 @@
     <section class="group">
       <h2 class="group-title">Video</h2>
       <label class="row"><span>Phím tắt video <small>Space, J/L, ←/→, R, M…</small></span><input type="checkbox" data-key="videoKeys"></label>
+      <label class="row"><span>Tốc độ phát</span>
+        <select data-key="rate" data-type="number">
+          <option value="0.5">0,5x</option>
+          <option value="0.6">0,6x</option>
+          <option value="0.7">0,7x</option>
+          <option value="0.75">0,75x</option>
+          <option value="0.8">0,8x</option>
+          <option value="0.9">0,9x</option>
+          <option value="1">1x</option>
+          <option value="1.1">1,1x</option>
+          <option value="1.2">1,2x</option>
+          <option value="1.25">1,25x</option>
+          <option value="1.5">1,5x</option>
+          <option value="1.75">1,75x</option>
+          <option value="2">2x</option>
+        </select>
+      </label>
+      <label class="row"><span>Bước Shift + &lt; / &gt;</span>
+        <select data-key="rateStep" data-type="number">
+          <option value="0.1">0,1x</option>
+          <option value="0.25">0,25x</option>
+        </select>
+      </label>
       <label class="row"><span>Theater mode</span><input type="checkbox" data-key="theater"></label>
     </section>
 

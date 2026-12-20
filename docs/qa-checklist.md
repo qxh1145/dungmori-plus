@@ -31,7 +31,7 @@
 | 8 | `←` / `→` tua ±5s | Video tua đúng ±5s, OSD hiện `−5s` / `+5s` | Trang thật (hoặc fixture có mp4) |
 | 9 | `R` nghe lại 5s | Video lùi 5s và phát tiếp nếu đang dừng | Trang thật (hoặc fixture có mp4) |
 | 10 | `↑` / `↓` âm lượng | Chỉ chạy khi trỏ chuột trên video, OSD hiện % âm lượng | Trang thật (hoặc fixture có mp4) |
-| 11 | `Shift + <` / `Shift + >` tốc độ | Đổi tốc độ phát, nhớ cho bài sau | Trang thật |
+| 11 | `Shift + <` / `Shift + >` tốc độ | Đổi tốc độ phát theo bước `rateStep` (0,1x hoặc 0,25x), giới hạn 0,25–3x, nhớ cho bài sau | Trang thật |
 | 12 | `M` tắt/bật tiếng | Đổi `muted`, OSD hiện `Tắt tiếng` / `Bật tiếng` | Trang thật |
 | 13 | `F` full screen | Bấm nút `.vjs-fullscreen-control` | Trang thật |
 | 14 | `T` theater mode + nút trên thanh video | Bật/tắt `html.dmx-theater`, hiện/ẩn khối **Bài trong chương** | Fixture lesson |
@@ -56,3 +56,4 @@
 | 33 | `0–9` tua theo % video | Tab Bài học: `5` tới 50% (OSD `50%`), `0` về đầu, numpad chạy giống hàng phím số; không chạy ở tab Bài tập, ô nhập `/` hoặc khi tắt `videoKeys` | Trang thật (hoặc fixture có mp4) |
 | 34 | `I` bật/tắt Picture-in-Picture | Tab Bài học: `I` mở PiP, `I` lần nữa đóng PiP và video phát tiếp; giữ phím `I` không bật/tắt liên tục; tắt `videoKeys` thì không tác dụng | Trang thật (hoặc fixture có mp4) |
 | 35 | `N` / `Shift + N` chuyển bài | Bài giữa chương chuyển đúng bài đích kèm toast tên bài (kể cả khi mục lục ẩn); ở bài đầu/cuối hiện `"Hết chương — mở mục lục (B) để chọn chương tiếp"`; giữ phím chỉ chuyển 1 bài; đang gõ trong ô nhập thì gõ chữ bình thường | Fixture lesson / Trang thật |
+| 36 | Tốc độ phát trong popup & bước `0,1x` | Chọn `0,8x` trong popup áp dụng ngay và nhớ cho bài sau; bước `0,1x` cho `1,1x`, `1,2x` (không lẻ float); đổi tốc độ từ Video.js → mở popup thấy giá trị mới (kể cả giá trị ngoài danh sách như `2,25x`); không ghi storage lặp | Trang thật |

@@ -3,6 +3,13 @@
 Mọi thay đổi đáng chú ý của extension được ghi ở đây.
 Định dạng theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 
+## [0.7.0] - 2026-12-21
+### Added
+- Thêm chọn **Tốc độ phát** (0,5x – 2x, tự thêm giá trị lạ nếu đang đặt từ Video.js) và **Bước Shift + < / >** (0,1x hoặc 0,25x) trong nhóm Video của popup.
+
+### Changed
+- Đồng bộ tốc độ phát giữa popup, các tab và Video.js không còn gây vòng lặp ghi storage; dùng chung bước `rateStep` cho phím `Shift + < / >`.
+
 ## [0.6.0] - 2026-12-21
 ### Added
 - Phím `N` / `Shift + N` để chuyển sang bài tiếp hoặc bài trước trong chương hiện tại (chạy ở cả tab Bài học lẫn Bài tập, kể cả khi mục lục đang ẩn).

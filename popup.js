@@ -74,10 +74,27 @@ async function renderHealth() {
   const s = { ...DEFAULTS, ...saved };
   for (const el of document.querySelectorAll('[data-key]')) {
     const key = el.dataset.key;
-    if (el.type === 'checkbox') el.checked = !!s[key];
-    else el.value = s[key];
+    const isNum = el.dataset.type === 'number';
+    if (el.type === 'checkbox') {
+      el.checked = !!s[key];
+    } else if (isNum && el.tagName === 'SELECT') {
+      const targetNum = Number(s[key]);
+      const opts = Array.from(el.options);
+      let match = opts.find((opt) => Number(opt.value) === targetNum);
+      if (!match && key === 'rate' && Number.isFinite(targetNum)) {
+        match = document.createElement('option');
+        match.value = String(targetNum);
+        match.textContent = String(targetNum).replace('.', ',') + 'x';
+        const before = opts.find((opt) => Number(opt.value) > targetNum);
+        el.insertBefore(match, before || null);
+      }
+      el.value = match ? match.value : String(s[key]);
+    } else {
+      el.value = s[key];
+    }
     el.addEventListener('change', () => {
-      store.set({ [key]: el.type === 'checkbox' ? el.checked : el.value });
+      const val = el.type === 'checkbox' ? el.checked : isNum ? Number(el.value) : el.value;
+      store.set({ [key]: val });
     });
   }
   for (const r of document.querySelectorAll('input[name="palette"]')) {

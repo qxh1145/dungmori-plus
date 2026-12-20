@@ -216,10 +216,20 @@
     osd(play ? '↺ Nghe lại 5s' : (d > 0 ? '+' : '−') + Math.abs(d) + 's');
     return true;
   }
+  let ignoreRateUntil = 0;
+  function applyVideoRate(v = getVideo()) {
+    if (!v) return;
+    const target = clamp(Number(S.rate) || 1, 0.25, 3);
+    if (v.playbackRate !== target) {
+      ignoreRateUntil = Date.now() + 1500;
+      v.playbackRate = target;
+    }
+  }
   function setRate(delta) {
     const v = getVideo();
     if (!v) return false;
     const r = clamp(Math.round((v.playbackRate + delta) * 100) / 100, 0.25, 3);
+    ignoreRateUntil = Date.now() + 1500;
     v.playbackRate = r;
     S.rate = r;
     save({ rate: r });
@@ -253,20 +263,17 @@
     if (!v || hookedVideos.has(v)) return;
     hookedVideos.add(v);
     emit('video:change', { video: v });
-    let ignoreUntil = 0;
-    const applyRate = () => {
-      if (S.rate && S.rate !== 1 && v.playbackRate !== S.rate) {
-        ignoreUntil = Date.now() + 1500;
-        v.playbackRate = S.rate;
-      }
+    const syncRate = () => {
+      if (S.rate && S.rate !== 1) applyVideoRate(v);
     };
-    v.addEventListener('loadedmetadata', applyRate);
-    v.addEventListener('play', applyRate, { once: true });
+    v.addEventListener('loadedmetadata', syncRate);
+    v.addEventListener('play', syncRate, { once: true });
     v.addEventListener('ratechange', () => {
-      if (Date.now() < ignoreUntil) return;
-      if (v.playbackRate !== S.rate) { S.rate = v.playbackRate; save({ rate: S.rate }); }
+      if (Date.now() < ignoreRateUntil) return;
+      const r = clamp(Math.round(v.playbackRate * 100) / 100, 0.25, 3);
+      if (r !== S.rate) { S.rate = r; save({ rate: r }); }
     });
-    if (v.readyState >= 1) applyRate();
+    if (v.readyState >= 1) syncRate();
   }
 
   // ---------------------------------------------------------------------------
@@ -457,7 +464,7 @@
       ['← / →', 'Lùi / tua 5 giây'],
       ['R', 'Nghe lại 5 giây vừa qua'],
       ['↑ / ↓', 'Âm lượng (khi trỏ chuột trên video)'],
-      ['Shift + < / >', 'Giảm / tăng tốc độ 0,25x'],
+      ['Shift + < / >', 'Giảm / tăng tốc độ (bước chỉnh trong popup)'],
       ['M', 'Tắt / bật tiếng'],
       ['F', 'Full screen'],
       ['T', 'Theater mode'],
@@ -909,8 +916,8 @@
         else if (key === 'ArrowLeft') done = seek(-5);
         else if (key === 'ArrowRight') done = seek(5);
         else if (lower === 'r' && !e.shiftKey) done = seek(-5, true);
-        else if (key === '>' || (e.shiftKey && key === '.')) done = setRate(0.25);
-        else if (key === '<' || (e.shiftKey && key === ',')) done = setRate(-0.25);
+        else if (key === '>' || (e.shiftKey && key === '.')) done = setRate(Number(S.rateStep) || 0.25);
+        else if (key === '<' || (e.shiftKey && key === ',')) done = setRate(-(Number(S.rateStep) || 0.25));
         else if (lower === 'm') done = toggleMute();
         else if (lower === 'f' && !e.shiftKey) done = fullscreen();
         else if (state.hoverVideo && key === 'ArrowUp') done = setVolume(0.05);
@@ -1059,6 +1066,7 @@
         if (keys.length) {
           state.chapterSig = '';
           dirty.chapter = true;
+          if (keys.includes('rate')) applyVideoRate();
           apply();
           emit('settings', { keys });
         }
