@@ -53,3 +53,5 @@
 | 30 | Tối ưu MutationObserver & cờ bẩn | Khi video cập nhật progress bar liên tục: `ensureUI` ≤ 1 lần/giây; gỡ và tạo lại `.vjs-control-bar` vẫn chèn lại nút theater; đổi % trong mục lục vẫn cập nhật khối **Bài trong chương** | Fixture lesson / Trang thật |
 | 31 | Kiểm tra selector (`__dmx.health()`) | Bài có video trả 0 lỗi; xóa `#my-video` → thiếu `Trình phát video` (`level: 'error'`); xóa `#video-wrapper` → chỉ `info` "Bài này không có video" | Fixture lesson / Trang thật |
 | 32 | Popup theo nhóm & dải trạng thái | Popup chia nhóm Trạng thái / Học tập / Video / Giao diện, cao ≤ 600 px; mở ở tab ngoài Dungmori không báo lỗi console | Trang thật / Fixture |
+| 33 | `0–9` tua theo % video | Tab Bài học: `5` tới 50% (OSD `50%`), `0` về đầu, numpad chạy giống hàng phím số; không chạy ở tab Bài tập, ô nhập `/` hoặc khi tắt `videoKeys` | Trang thật (hoặc fixture có mp4) |
+| 34 | `I` bật/tắt Picture-in-Picture | Tab Bài học: `I` mở PiP, `I` lần nữa đóng PiP và video phát tiếp; giữ phím `I` không bật/tắt liên tục; tắt `videoKeys` thì không tác dụng | Trang thật (hoặc fixture có mp4) |
