@@ -18,8 +18,10 @@
       !!q.querySelector('.sentence-jumble-item-result[class*="bg-[#95FF99]"], .sentence-jumble-item-result[class*="bg-[#FDD3D0]"]');
   }
 
+  // Số phím vẽ bằng ::after từ data-dmx-key (content.css), không chèn thẻ con:
+  // trang chép chữ của mảnh sang ô đã xếp nên thẻ con sẽ lọt vào Sổ tay.
   function clearBadges(root) {
-    root.querySelectorAll('.dmx-badge').forEach((n) => n.remove());
+    root.querySelectorAll('[data-dmx-key]').forEach((el) => { delete el.dataset.dmxKey; });
   }
 
   (DMX.features = DMX.features || []).push({
@@ -44,24 +46,12 @@
         clearBadges(q);
         return;
       }
-      const avail = availableChips(c, q);
-      const availSet = new Set(avail.slice(0, 9));
+      const avail = availableChips(c, q).slice(0, 9);
       for (const chip of c.$$(c.SEL.orderChip, q)) {
-        const existing = chip.querySelector(':scope > .dmx-badge');
-        if (!availSet.has(chip)) {
-          if (existing) existing.remove();
-        }
+        const i = avail.indexOf(chip);
+        if (i === -1) delete chip.dataset.dmxKey;
+        else chip.dataset.dmxKey = String(i + 1);
       }
-      avail.slice(0, 9).forEach((chip, i) => {
-        const label = String(i + 1);
-        let badge = chip.querySelector(':scope > .dmx-badge');
-        if (!badge) {
-          badge = c.h('span', { class: 'dmx-badge', 'aria-hidden': 'true', text: label });
-          chip.append(badge);
-        } else if (badge.textContent !== label) {
-          badge.textContent = label;
-        }
-      });
     },
     onKey(_e, k) {
       if (!ctx || !k.exercise || !ctx.S.quizKeys) return false;

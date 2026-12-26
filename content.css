@@ -529,7 +529,8 @@ html.dmx-dark .dmx-pomo-skip { color: var(--d-on-accent); }
 
 /* ---------- Số phím trên mảnh câu sắp xếp (DMX-21) ---------- */
 .sentence-jumble-item { position: relative; }
-.dmx-badge {
+.sentence-jumble-item[data-dmx-key]::after {
+  content: attr(data-dmx-key) / "";
   position: absolute;
   top: -8px;
   left: -8px;

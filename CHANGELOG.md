@@ -3,6 +3,10 @@
 Mọi thay đổi đáng chú ý của extension được ghi ở đây.
 Định dạng theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 
+## [0.22.1] - 2026-12-26
+### Fixed
+- Câu sắp xếp lưu vào Sổ tay không còn bị dính số phím vào chữ (ví dụ `学生1`). Mục đã lưu từ trước giữ nguyên.
+
 ## [0.22.0] - 2026-12-26
 ### Added
 - Hỗ trợ Firefox 142 trở lên trên máy tính, dùng chung một gói cài đặt với Chrome/Brave.
