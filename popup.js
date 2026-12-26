@@ -72,6 +72,8 @@ async function renderHealth() {
   await store.migrate();
   const saved = await store.get(Object.keys(DEFAULTS));
   const s = { ...DEFAULTS, ...saved };
+  // Ghi ngay, không chờ debounce: Firefox hủy popup trước khi flush lúc đóng kịp ghi
+  const saveNow = (patch) => { store.set(patch); store.flush(); };
   for (const el of document.querySelectorAll('[data-key]')) {
     const key = el.dataset.key;
     const isNum = el.dataset.type === 'number';
@@ -94,7 +96,7 @@ async function renderHealth() {
     }
     el.addEventListener('change', () => {
       const val = el.type === 'checkbox' ? el.checked : isNum ? Number(el.value) : el.value;
-      store.set({ [key]: val });
+      saveNow({ [key]: val });
     });
   }
   for (const r of document.querySelectorAll('input[name="palette"]')) {
@@ -105,7 +107,7 @@ async function renderHealth() {
       // Chọn bộ màu tối thì bật luôn giao diện tối nếu đang ở giao diện sáng
       const themeSel = document.querySelector('[data-key="theme"]');
       if (themeSel.value === 'light') { themeSel.value = 'dark'; patch.theme = 'dark'; }
-      store.set(patch);
+      saveNow(patch);
     });
   }
   const nbCountEl = document.getElementById('nb-count');

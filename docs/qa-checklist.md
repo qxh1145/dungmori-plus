@@ -73,3 +73,19 @@
 | 50 | Xuất / nhập sao lưu (`#data`) | Bỏ chọn Thống kê thì JSON không có `stats`; nhập 2 lần không trùng câu sai/mốc/thống kê; file sai kiểu (`"theme": 5`) bỏ qua khóa lỗi và liệt kê rõ; file không phải JSON báo `"File không hợp lệ"` | Sổ tay |
 | 51 | Trang thi thử (`.examApp` / `/test-online`) | `1–4` chọn đáp án câu hiện tại; `Enter` và mọi phím không bao giờ nộp bài; dark mode, `Z`, `?` hoạt động; theater/mục lục không can thiệp bố cục; `__dmx.health()` trả `context: 'mock-test'` | Trang thật |
 | 52 | Phím `?` xem giải thích câu hỏi | Tab Bài tập chưa trả lời nhấn `?` báo `"Trả lời câu hỏi trước để xem giải thích"`; đã chấm nhấn `?` mở/đóng `#explanationPopup`; nhấn `Esc` đóng giải thích trước khi thoát chế độ tập trung; tab Bài học nhấn `?` vẫn mở bảng phím tắt | Fixture exercise / Trang thật |
+
+---
+
+## Firefox
+
+1. Mở `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → chọn `dungmori-plus.zip` hoặc `manifest.json` (Firefox 142 trở lên, máy tính).
+2. Chạy lại bảng smoke hồi quy ở trên.
+3. Kiểm tra thêm:
+
+| # | Tính năng / Thao tác | Kết quả mong đợi |
+|---|---|---|
+| F1 | Đổi một cài đặt trong popup rồi đóng popup ngay, mở lại | Cài đặt vẫn giữ giá trị mới |
+| F2 | Phím `I` | Bật/tắt Picture-in-Picture; nếu bản Firefox không có API thì hiện thông báo |
+| F3 | Phím `/` | Focus ô tìm bài học, không mở Quick Find của Firefox |
+| F4 | Popup | Hiển thị đầy đủ và cuộn được |
+| F5 | Sổ tay: xuất CSV và JSON | Cả hai file tải về được |

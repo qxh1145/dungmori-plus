@@ -3,6 +3,13 @@
 Mọi thay đổi đáng chú ý của extension được ghi ở đây.
 Định dạng theo [Keep a Changelog 1.1.0](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [Semantic Versioning 2.0.0](https://semver.org/lang/vi/).
 
+## [0.22.0] - 2026-12-26
+### Added
+- Hỗ trợ Firefox 142 trở lên trên máy tính, dùng chung một gói cài đặt với Chrome/Brave.
+
+### Fixed
+- Firefox: đổi cài đặt trong popup rồi đóng popup ngay không còn bị mất thay đổi.
+
 ## [0.21.0] - 2026-12-21
 ### Added
 - Nhấn `?` ở tab Bài tập để bật/tắt giải thích của câu hỏi hiện tại (tự tìm nút "Giải thích" hoặc selector `SEL.explainBtn`); nhấn `Esc` khi popup giải thích đang mở sẽ đóng popup trước khi thoát chế độ tập trung.

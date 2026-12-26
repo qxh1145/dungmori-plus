@@ -1,15 +1,35 @@
-# Dungmori Study Plus (v0.21.0)
+# Dungmori Study Plus (v0.22.0)
 
-Extension Chrome giúp học trên trang bài học của Dungmori nhanh hơn. Nó chỉ thay đổi giao diện phía trình duyệt, không đụng tới tài khoản hay dữ liệu của Dungmori.
+Extension cho Chrome/Brave và Firefox giúp học trên trang bài học của Dungmori nhanh hơn. Nó chỉ thay đổi giao diện phía trình duyệt, không đụng tới tài khoản hay dữ liệu của Dungmori.
 
 ## Cài đặt
 
-1. Giải nén file `dungmori-plus.zip`.
+Chrome/Brave và Firefox dùng chung một file `dungmori-plus.zip`.
+
+### Chrome / Brave
+
+1. Giải nén file `dungmori-plus.zip` vào thư mục `dungmori-plus` (file zip không có sẵn thư mục bọc ngoài).
 2. Mở `chrome://extensions` và bật **Developer mode** (góc trên bên phải).
-3. Bấm **Load unpacked** rồi chọn thư mục `dungmori-plus` vừa giải nén.
+3. Bấm **Load unpacked** rồi chọn thư mục `dungmori-plus` đó.
 4. Tải lại trang bài học Dungmori. Bấm `?` để xem bảng phím tắt.
 
 Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ của extension trong `chrome://extensions`.
+
+### Firefox (142 trở lên)
+
+Chỉ hỗ trợ Firefox trên máy tính (đã thử trên Firefox 162), chưa thử trên Android.
+
+1. Mở `about:debugging#/runtime/this-firefox`.
+2. Bấm **Load Temporary Add-on…** rồi chọn file `dungmori-plus.zip` (hoặc `manifest.json` trong thư mục đã giải nén).
+3. Tải lại trang bài học Dungmori. Bấm `?` để xem bảng phím tắt.
+
+Cài kiểu này là tạm thời: extension mất khi đóng Firefox.
+
+Muốn cài lâu dài thì extension phải được ký (Firefox bản thường chỉ cài được add-on đã ký). Có thể tự ký để dùng riêng, không cần đăng công khai lên store: tạo API key tại <https://addons.mozilla.org/developers/addon/api/key/>, giải nén zip rồi chạy lệnh dưới. Lệnh này tải extension lên Mozilla để ký và trả về file `.xpi`. Không lưu API key vào repo.
+
+```bash
+npx web-ext sign --channel=unlisted --source-dir=<thư mục đã giải nén> --api-key=… --api-secret=…
+```
 
 ## Tính năng
 
@@ -32,7 +52,7 @@ Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ c�
     - *Sepia đêm*: nâu ấm, ít ánh sáng xanh, dễ chịu khi học buổi tối.
 
   Cả 3 bộ theo cùng nguyên tắc: nền không đen tuyệt đối và chữ không trắng tuyệt đối; màu trung tính được nhuộm cùng sắc độ với bộ màu; phân tầng bằng độ sáng (nền < thẻ < thẻ nổi < đường kẻ); tỉ lệ 60-30-10 với màu nhấn xanh lá; tương phản đạt WCAG (chữ chính ≥ 12:1, chữ phụ ≥ 7:1, chữ mờ ≥ 4.5:1).
-- **Popup cài đặt:** bấm biểu tượng extension để xem trạng thái hoạt động (tự cảnh báo khi Dungmori đổi giao diện làm thiếu selector), bật/tắt từng nhóm tính năng (**Học tập**, **Video**, **Giao diện**) hoặc đặt lại kích thước. Cài đặt chung (giao diện, phím tắt, tốc độ…) được đồng bộ qua `chrome.storage.sync`; kích thước màn hình (`theater`, mục lục, video) lưu riêng theo từng máy.
+- **Popup cài đặt:** bấm biểu tượng extension để xem trạng thái hoạt động (tự cảnh báo khi Dungmori đổi giao diện làm thiếu selector), bật/tắt từng nhóm tính năng (**Học tập**, **Video**, **Giao diện**) hoặc đặt lại kích thước. Cài đặt chung (giao diện, phím tắt, tốc độ…) được đồng bộ qua `chrome.storage.sync` (Firefox: qua Firefox Sync); kích thước màn hình (`theater`, mục lục, video) lưu riêng theo từng máy.
 
 ## Phím tắt
 
@@ -70,6 +90,8 @@ Muốn cập nhật bản mới: chép đè thư mục, rồi bấm nút ↻ c�
 
 Phím tắt tự tắt khi bạn đang gõ trong ô nhập, và không đụng tới tổ hợp Ctrl / Cmd / Alt.
 
+Phím `I` phụ thuộc API Picture-in-Picture của trình duyệt. Trên bản Firefox chưa có API này, extension hiện thông báo; bạn vẫn dùng được nút PiP của Firefox trên video.
+
 ## Nhập CSV vào Anki
 
 1. Mở trang **Sổ tay** từ popup → lọc danh sách cần ôn → bấm **Xuất CSV (Anki)**.
@@ -78,7 +100,7 @@ Phím tắt tự tắt khi bạn đang gõ trong ô nhập, và không đụng t
 
 ## Dữ liệu và quyền riêng tư
 
-- Cài đặt giao diện và phím tắt nhỏ được lưu qua `chrome.storage.sync` (đồng bộ theo tài khoản Chrome). Kích thước màn hình (`theater`, mục lục, video) lưu ở `chrome.storage.local`.
+- Cài đặt giao diện và phím tắt nhỏ được lưu qua `chrome.storage.sync` (Chrome đồng bộ theo tài khoản Chrome, Firefox đồng bộ qua Firefox Sync bằng tài khoản Mozilla, không phải tài khoản Google). Kích thước màn hình (`theater`, mục lục, video) lưu ở `chrome.storage.local`.
 - Dữ liệu học tập (sổ câu sai `nb:*`, mốc video `bm:*`, thống kê ngày `stats`) chỉ lưu cục bộ trên máy trong `chrome.storage.local`, không gửi tới bất kỳ máy chủ nào (tính năng tra từ chỉ mở tab Mazii/Jisho khi bạn bấm nút).
 - Bạn có thể xóa từng mục trong trang Sổ tay, hoặc xóa toàn bộ dữ liệu bằng cách gỡ extension.
 
@@ -88,4 +110,4 @@ Phím tắt tự tắt khi bạn đang gõ trong ô nhập, và không đụng t
 - Mọi selector của trang nằm trong object `SEL` ở đầu `content.js`. Khi Dungmori đổi giao diện thì sửa ở đó.
 - Ở cửa sổ hẹp hơn 1024 px, mục lục giữ nguyên cách hoạt động gốc của trang.
 - Khi bấm một bài trong khối "Bài trong chương", trang có thể hỏi "Bạn muốn chuyển bài?" nếu bài hiện tại chưa xong. Đó là popup của Dungmori.
-- Khi đóng gói file zip phát hành, bỏ qua các thư mục `dev/`, `tests/`, `docs/`.
+- Đóng gói file zip phát hành (dùng cho cả Chrome/Brave và Firefox): `git archive --format=zip -o dungmori-plus.zip HEAD`. `.gitattributes` đã loại `dev/`, `tests/`, `docs/` và các file cho lập trình. Lệnh này đóng gói commit cuối (`HEAD`), không gồm thay đổi chưa commit.

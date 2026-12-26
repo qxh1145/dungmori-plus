@@ -23,10 +23,17 @@ Task chưa nâng phiên bản là task chưa xong.
 - Khi MAJOR còn là `0` (giai đoạn phát triển ban đầu), thay đổi phá vỡ chỉ nâng **MINOR**.
 - Chỉ lên `1.0.0` khi người dùng yêu cầu rõ.
 
-### Ràng buộc của Chrome/Brave extension
+### Ràng buộc của extension (Chrome/Brave và Firefox)
 
 Trường `"version"` trong `manifest.json` chỉ nhận 1–4 số nguyên (0–65535), ngăn bằng dấu chấm, không có số 0 ở đầu.
 Không dùng hậu tố kiểu `-beta`, `-rc.1`, `+build`: extension sẽ không nạp được.
+
+Chrome/Brave và Firefox dùng chung một codebase, một `manifest.json` và một file zip:
+
+- Không bao giờ đổi `browser_specific_settings.gecko.id`: đổi là người dùng Firefox mất dữ liệu và không cập nhật được.
+- Không dùng API chỉ có ở một trình duyệt mà không có phương án dự phòng.
+- Nếu sau này thêm background script: Firefox cần `background.scripts`, Chrome cần `background.service_worker`.
+- Trong popup, ghi cài đặt ngay (flush): Firefox hủy popup trước khi debounce kịp chạy.
 
 ### Các chỗ phải cập nhật (phải khớp nhau)
 
@@ -59,6 +66,8 @@ Câu trả lời cuối của task phải ghi rõ: phiên bản cũ → phiên b
 - Test logic thuần (không cần `npm install`, Node ≥ 20): `node --test`
 - Fixture DOM cục bộ (chỉ nghe `127.0.0.1:8765`): `node dev/serve.js` rồi mở `/dev/fixture/lesson.html` hoặc `/dev/fixture/exercise.html`.
 - Checklist smoke hồi quy: `docs/qa-checklist.md`.
+- Đóng gói: `git archive --format=zip -o dungmori-plus.zip HEAD` (đóng gói commit cuối).
+- `npx web-ext lint` phải báo 0 lỗi (có một cảnh báo đã biết `UNSAFE_VAR_ASSIGNMENT` cho SVG tĩnh trong `content.js`). Chạy trên thư mục giải nén từ zip phát hành (`--source-dir`).
 
 ## Thêm tính năng mới
 

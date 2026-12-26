@@ -1,0 +1,7 @@
+/dev export-ignore
+/tests export-ignore
+/docs export-ignore
+/AGENTS.md export-ignore
+/CLAUDE.md export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore
